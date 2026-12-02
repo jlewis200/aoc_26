@@ -9,10 +9,9 @@ def solve(parsed):
     count = 0
 
     for target_waypoint in parsed:
-
-        if current_waypoint == target_waypoint:
-            current_waypoint = next(waypoint_cycle)
-            count += 1
+        # skip current waypoint regardless of target
+        current_waypoint = next(waypoint_cycle)
+        count += 1
 
         while current_waypoint != target_waypoint:
             current_waypoint = next(waypoint_cycle)
