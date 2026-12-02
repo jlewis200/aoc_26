@@ -1,23 +1,28 @@
 #!/usr/bin/env python3
 
-import re
-import math
 import itertools
-import numpy as np
-import networkx as nx
 
 
 def solve(parsed):
-    breakpoint()
+    waypoint_cycle = itertools.cycle("roygbv")
+    current_waypoint = next(waypoint_cycle)
+    count = 0
+
+    for target_waypoint in parsed:
+
+        if current_waypoint == target_waypoint:
+            current_waypoint = next(waypoint_cycle)
+            count += 1
+
+        while current_waypoint != target_waypoint:
+            current_waypoint = next(waypoint_cycle)
+            count += 1
+
+    return count
 
 
 def parse(lines):
-    parsed = []
-
-    for line in lines:
-        parsed.append(line)  # do something more useful here
-
-    return parsed
+    return list(lines[0].strip())
 
 
 def read_file(filename):
@@ -33,5 +38,6 @@ def main(filename, expected=None):
 
 
 if __name__ == "__main__":
-    main("test_0.txt", None)
+    main("test_0.txt", 16)
+    main("test_1.txt", 11)
     main("input.txt")
