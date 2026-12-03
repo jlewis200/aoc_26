@@ -20,54 +20,69 @@ def solve(parsed):
 
     return square_count
 
+def invalid_coords(coords, grid):
+    for coord in coords:
+        if (coord[0] < 0) or (coord[0] >= grid.shape[0]) or (coord[1] < 0) or (coord[1] >= grid.shape[1]):
+            return True
+
+    return False
+
 
 def get_squares(grid, y, x):
     square_count = 0
-    max_delta = min(grid.shape[0] - y, grid.shape[1] - x)  # to deal with rectangulars
+    #max_delta = min(grid.shape[0] - y, grid.shape[1] - x)  # to deal with rectangulars
+    max_y_delta = grid.shape[0]
+    max_x_delta = grid.shape[1]
 
-    for delta in range(1, max_delta):  # min size of 2 x 2
-        
+    for y_delta, x_delta in itertools.product(range(-max_y_delta, 1 + max_y_delta), range(-max_x_delta, 1 + max_x_delta)):
+        if (y_delta ==0) or (x_delta == 0):
+            continue
+
+        coord_0 = VectorTuple(y, x)
+        coord_1 = VectorTuple(+y_delta, -x_delta) + coord_0
+        coord_2 = VectorTuple(+y_delta, +x_delta) + coord_1
+        coord_3 = VectorTuple(-y_delta, +x_delta) + coord_2
+
         coords = [
-            VectorTuple(y, x),
-            VectorTuple(y + delta, x),
-            VectorTuple(y + delta, x + delta),
-            VectorTuple(y, x + delta),
+            coord_0,
+            coord_1,
+            coord_2,
+            coord_3,
         ]
         
-        #max_shear = min(x, 1 + grid.shape[1] - x) # min(y, ? # base coord shears left, so this makes sense.  Can this be valid but other coords shear off grid?
-        max_shear = min(x, y)
+        if invalid_coords(coords, grid):
+            continue
 
-        # this works for rotating counter clockwise, but we need to rotate clockwise too
-        for shear in range(max_shear + 1):
-            shears = [
-                VectorTuple(0, -shear),
-                VectorTuple(shear, 0),
-                VectorTuple(0, shear),
-                VectorTuple(-shear, 0),
-            ]
+        debug_grid = np.full_like(grid, ".")
+        
+        for coord in coords:
+            debug_grid[coord] = "#"
+        
+        print("#"*80)
+        print(grid_str(grid))
+        print("*"*40)
+        print(grid_str(debug_grid))
+        breakpoint()
+        
+        try:
+            square = all(grid[coord] == "#" for coord in coords)
+            square_count += square
 
-            sheared_coords = [coord + shear_ for coord, shear_ in zip(coords, shears)]
+            if square:
 
-            try:
-                square = all(grid[coord] == "#" for coord in sheared_coords)
-                square_count += square
-
-
-
-               
-                if square:
-                    debug_grid = np.full_like(grid, ".")
-                    for coord in sheared_coords:
-                        debug_grid[coord] = "#"
-                    print("#"*80)
-                    print(grid_str(grid))
-                    print("*"*40)
-                    print(grid_str(debug_grid))
-     
-                    breakpoint()
-     
-            except IndexError:
-                pass
+                debug_grid = np.full_like(grid, ".")
+                
+                for coord in coords:
+                    debug_grid[coord] = "#"
+                
+                print("#"*80)
+                print(grid_str(grid))
+                print("*"*40)
+                print(grid_str(debug_grid))
+                breakpoint()
+ 
+        except IndexError:
+            pass
 
 
            
