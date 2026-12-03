@@ -37,6 +37,7 @@ def get_squares(grid, y, x):
         #max_shear = min(x, 1 + grid.shape[1] - x) # min(y, ? # base coord shears left, so this makes sense.  Can this be valid but other coords shear off grid?
         max_shear = min(x, y)
 
+        # this works for rotating counter clockwise, but we need to rotate clockwise too
         for shear in range(max_shear + 1):
             shears = [
                 VectorTuple(0, -shear),
