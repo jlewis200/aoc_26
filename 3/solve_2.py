@@ -14,13 +14,13 @@ def solve(parsed):
     grid = np.array(parsed)
     square_count = 0
 
-    for sub_grid in enumerate_sub_grids(grid):
+    for sub_grid in generate_sub_grids(grid):
         square_count += is_square(sub_grid)
 
     return square_count
 
 
-def enumerate_sub_grids(grid):
+def generate_sub_grids(grid):
     for y, x in itertools.product(range(grid.shape[1]), range(grid.shape[0])):
         max_delta = min(grid.shape[0] - y, grid.shape[1] - x)
 
@@ -31,30 +31,13 @@ def enumerate_sub_grids(grid):
 def is_square(grid):
     square_count = 0
 
-    for coords in enumerate_rotations(grid.shape[0]):
-        #square_count += all(grid[coord] == "#" for coord in coords)
-
-        square = all(grid[coord] == "#" for coord in coords)
-        square_count += square
-
-        #if square:
-
-        #    debug_grid = np.full_like(grid, ".")
-
-        #    for coord in coords:
-        #        debug_grid[coord] = "#"
-
-        #    print("#" * 80)
-        #    print(grid_str(grid))
-        #    print("*" * 40)
-        #    print(grid_str(debug_grid))
-        #    breakpoint()
-
+    for coords in generate_rotations(grid.shape[0]):
+        square_count += all(grid[coord] == "#" for coord in coords)
 
     return square_count
 
 
-def enumerate_rotations(size):
+def generate_rotations(size):
     top_left = VectorTuple(0, 0)
     bottom_left = VectorTuple(-1, 0)
     bottom_right = VectorTuple(-1, -1)
@@ -62,12 +45,11 @@ def enumerate_rotations(size):
 
     for _ in range(size - 1):
         yield top_left, bottom_left, bottom_right, top_right
-        
-        top_left += VectorTuple(0, 1) # shift right
-        bottom_left += VectorTuple(-1, 0) # shift up
-        bottom_right += VectorTuple(0, -1) # shift left
-        top_right += VectorTuple(1, 0) # shift down
-    
+
+        top_left += VectorTuple(0, 1)  # shift right
+        bottom_left += VectorTuple(-1, 0)  # shift up
+        bottom_right += VectorTuple(0, -1)  # shift left
+        top_right += VectorTuple(1, 0)  # shift down
 
 
 def parse(lines):
