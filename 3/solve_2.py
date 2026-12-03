@@ -21,7 +21,6 @@ def solve(parsed):
 
 
 def enumerate_sub_grids(grid):
-
     for y, x in itertools.product(range(grid.shape[1]), range(grid.shape[0])):
         max_delta = min(grid.shape[0] - y, grid.shape[1] - x)
 
@@ -30,34 +29,43 @@ def enumerate_sub_grids(grid):
 
 
 def is_square(grid):
+    square_count = 0
+
     top_left = VectorTuple(0, 0)
     bottom_left = VectorTuple(-1, 0)
     bottom_right = VectorTuple(-1, -1)
     top_right = VectorTuple(0, -1)
 
-    coords = [
-        top_left,
-        bottom_left,
-        bottom_right,
-        top_right,
-    ]
+    while top_left[1] < grid.shape[1] - 1: # -1 to prevent double counting initial configuration
+        top_left += VectorTuple(0, 1) # shift right
+        bottom_left += VectorTuple(-1, 0) # shift up
+        bottom_right += VectorTuple(0, -1) # shift left
+        top_right += VectorTuple(1, 0) # shift down
 
-    square = all(grid[coord] == "#" for coord in coords)
+        coords = [
+            top_left,
+            bottom_left,
+            bottom_right,
+            top_right,
+        ]
 
-    if square:
+        square = all(grid[coord] == "#" for coord in coords)
+        square_count += square
 
-        debug_grid = np.full_like(grid, ".")
+        #if square:
 
-        for coord in coords:
-            debug_grid[coord] = "#"
+        #    debug_grid = np.full_like(grid, ".")
 
-        print("#" * 80)
-        print(grid_str(grid))
-        print("*" * 40)
-        print(grid_str(debug_grid))
-        # breakpoint()
+        #    for coord in coords:
+        #        debug_grid[coord] = "#"
 
-    return square
+        #    print("#" * 80)
+        #    print(grid_str(grid))
+        #    print("*" * 40)
+        #    print(grid_str(debug_grid))
+        #    breakpoint()
+
+    return square_count
 
 
 def parse(lines):
@@ -83,7 +91,7 @@ def main(filename, expected=None):
 
 if __name__ == "__main__":
     main("test_0.txt", 2)
-    # main("test_1.txt", 1)
-    # main("test_2.txt", 6)
-    # main("test_3.txt", 5)
+    main("test_1.txt", 1)
+    main("test_2.txt", 6)
+    main("test_3.txt", 5)
     main("input.txt")
