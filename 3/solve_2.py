@@ -14,24 +14,22 @@ def solve(parsed):
     grid = np.array(parsed)
     square_count = 0
 
-    for y in range(grid.shape[1]):
-        for x in range(grid.shape[0]):
-            square_count += get_squares(grid[y:, x:])
+    for sub_grid in enumerate_sub_grids(grid):
+        square_count += is_square(sub_grid)
 
     return square_count
 
 
-def get_squares(grid):
-    square_count = 0
-    max_delta = min(grid.shape)
-    
-    for delta in range(2, 1 + max_delta):
-        square_count += get_sized_squares(grid[:delta, :delta])
+def enumerate_sub_grids(grid):
 
-    return square_count
+    for y, x in itertools.product(range(grid.shape[1]), range(grid.shape[0])):
+        max_delta = min(grid.shape[0] - y, grid.shape[1] - x)
+
+        for delta in range(2, 1 + max_delta):
+            yield grid[y : y + delta, x : x + delta]
 
 
-def get_sized_squares(grid):
+def is_square(grid):
     top_left = VectorTuple(0, 0)
     bottom_left = VectorTuple(-1, 0)
     bottom_right = VectorTuple(-1, -1)
@@ -39,7 +37,7 @@ def get_sized_squares(grid):
 
     coords = [
         top_left,
-        bottom_left, 
+        bottom_left,
         bottom_right,
         top_right,
     ]
@@ -49,21 +47,19 @@ def get_sized_squares(grid):
     if square:
 
         debug_grid = np.full_like(grid, ".")
-        
+
         for coord in coords:
             debug_grid[coord] = "#"
-        
-        print("#"*80)
+
+        print("#" * 80)
         print(grid_str(grid))
-        print("*"*40)
+        print("*" * 40)
         print(grid_str(debug_grid))
-        #breakpoint()
- 
-           
+        # breakpoint()
+
     return square
 
-   
-   
+
 def parse(lines):
     parsed = []
 
@@ -87,7 +83,7 @@ def main(filename, expected=None):
 
 if __name__ == "__main__":
     main("test_0.txt", 2)
-    #main("test_1.txt", 1)
-    #main("test_2.txt", 6)
-    #main("test_3.txt", 5)
+    # main("test_1.txt", 1)
+    # main("test_2.txt", 6)
+    # main("test_3.txt", 5)
     main("input.txt")
