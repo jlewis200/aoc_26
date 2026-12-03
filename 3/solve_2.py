@@ -31,23 +31,8 @@ def enumerate_sub_grids(grid):
 def is_square(grid):
     square_count = 0
 
-    top_left = VectorTuple(0, 0)
-    bottom_left = VectorTuple(-1, 0)
-    bottom_right = VectorTuple(-1, -1)
-    top_right = VectorTuple(0, -1)
-
-    while top_left[1] < grid.shape[1] - 1: # -1 to prevent double counting initial configuration
-        top_left += VectorTuple(0, 1) # shift right
-        bottom_left += VectorTuple(-1, 0) # shift up
-        bottom_right += VectorTuple(0, -1) # shift left
-        top_right += VectorTuple(1, 0) # shift down
-
-        coords = [
-            top_left,
-            bottom_left,
-            bottom_right,
-            top_right,
-        ]
+    for coords in enumerate_rotations(grid.shape[0]):
+        #square_count += all(grid[coord] == "#" for coord in coords)
 
         square = all(grid[coord] == "#" for coord in coords)
         square_count += square
@@ -65,7 +50,24 @@ def is_square(grid):
         #    print(grid_str(debug_grid))
         #    breakpoint()
 
+
     return square_count
+
+
+def enumerate_rotations(size):
+    top_left = VectorTuple(0, 0)
+    bottom_left = VectorTuple(-1, 0)
+    bottom_right = VectorTuple(-1, -1)
+    top_right = VectorTuple(0, -1)
+
+    for _ in range(size - 1):
+        yield top_left, bottom_left, bottom_right, top_right
+        
+        top_left += VectorTuple(0, 1) # shift right
+        bottom_left += VectorTuple(-1, 0) # shift up
+        bottom_right += VectorTuple(0, -1) # shift left
+        top_right += VectorTuple(1, 0) # shift down
+    
 
 
 def parse(lines):
