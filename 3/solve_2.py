@@ -1,26 +1,21 @@
 #!/usr/bin/env python3
 
-import re
-import math
 import itertools
 import numpy as np
-import networkx as nx
 
 from aoc_data_structures import VectorTuple
-from aoc_data_structures.grid_helpers import grid_str
+from aoc_data_structures.grid_helpers import parse
 
 
 def solve(parsed):
-    grid = np.array(parsed)
-    square_count = 0
-
-    for sub_grid in generate_sub_grids(grid):
-        square_count += is_square(sub_grid)
-
-    return square_count
+    grid = parsed == "#"
+    return sum(count_squares(sub_grid) for sub_grid in generate_sub_grids(grid))
 
 
 def generate_sub_grids(grid):
+    """
+    Generate every square sub grid sized 2+
+    """
     for y, x in itertools.product(range(grid.shape[1]), range(grid.shape[0])):
         max_delta = min(grid.shape[0] - y, grid.shape[1] - x)
 
@@ -28,16 +23,23 @@ def generate_sub_grids(grid):
             yield grid[y : y + delta, x : x + delta]
 
 
-def is_square(grid):
+def count_squares(grid):
+    """
+    Count the number of squares on the perimeter of the grid.
+    """
     square_count = 0
 
     for coords in generate_rotations(grid.shape[0]):
-        square_count += all(grid[coord] == "#" for coord in coords)
+        square_count += all(grid[coord] for coord in coords)
 
     return square_count
 
 
 def generate_rotations(size):
+    """
+    Generate 4-tuples of coordinates for square corners.  Rotate clockwise on
+    each iteration by "tracing" outline of original square.
+    """
     top_left = VectorTuple(0, 0)
     bottom_left = VectorTuple(-1, 0)
     bottom_right = VectorTuple(-1, -1)
@@ -50,15 +52,6 @@ def generate_rotations(size):
         bottom_left += VectorTuple(-1, 0)  # shift up
         bottom_right += VectorTuple(0, -1)  # shift left
         top_right += VectorTuple(1, 0)  # shift down
-
-
-def parse(lines):
-    parsed = []
-
-    for line in lines:
-        parsed.append(list(line.strip()))  # do something more useful here
-
-    return parsed
 
 
 def read_file(filename):
