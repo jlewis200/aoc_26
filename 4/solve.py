@@ -1,12 +1,5 @@
 #!/usr/bin/env python3
 
-from collections import defaultdict
-import re
-import math
-import itertools
-import numpy as np
-import networkx as nx
-
 
 def solve(parsed):
     instruction_count = 0
@@ -18,10 +11,8 @@ def solve(parsed):
 
 
 def count_instructions(line):
-    instruction_count = 0
-
     for length in range(1, len(line) + 1):
-        chunks = chunk(line, length)
+        chunks = get_chunks(line, length)
 
         if is_valid(chunks):
             return length
@@ -35,7 +26,7 @@ def is_valid(chunks):
     return True
 
 
-def chunk(data, length):
+def get_chunks(data, length):
     chunks = []
 
     for idx in range(length):
