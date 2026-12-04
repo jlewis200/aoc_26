@@ -1,17 +1,9 @@
 #!/usr/bin/env python3
 
-from collections import defaultdict
-import re
-import math
-import itertools
-import numpy as np
-import networkx as nx
-
 
 def solve(parsed):
-    breakpoint()
     for length in range(1, len(parsed) + 1):
-        chunks = chunk(parsed, length)
+        chunks = get_chunks(parsed, length)
 
         if is_valid(chunks):
             return length
@@ -25,7 +17,7 @@ def is_valid(chunks):
     return True
 
 
-def chunk(data, length):
+def get_chunks(data, length):
     chunks = []
 
     for idx in range(length):
