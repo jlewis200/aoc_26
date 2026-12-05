@@ -19,11 +19,18 @@ class Buttons:
 
 def solve(buttons):
     total = 0
-    breakpoint()
+
     for sequence in generate_sequences(buttons):
         total += evaluate_sequence(sequence)
 
     return total
+
+
+def generate_sequences(buttons):
+    yield [buttons.digits[0], buttons.digits[0], buttons.digits[0]]
+    yield [buttons.digits[0], buttons.multipliers[0]]
+    yield [buttons.digits[0], buttons.multipliers[0], buttons.mappers[0]]
+    yield [buttons.digits[0], buttons.divisors[0]]
 
 
 def evaluate_sequence(sequence):
@@ -32,7 +39,8 @@ def evaluate_sequence(sequence):
     for button in sequence:
         number = button(number)
 
-    return number
+    print(number)
+    return int(number)
 
 
 def parse(line):
@@ -42,6 +50,10 @@ def parse(line):
         parse_divisors(line),
         parse_mappers(line),
     )
+
+
+def octal(number):
+    return f"{int(number):o}"
 
 
 def get_digit_closure(digit):
@@ -60,7 +72,6 @@ def get_digit_closure(digit):
 
 
 def get_multiplier_closure(digit):
-
     def digit_closure(number):
         """
         Closure around digit.
@@ -76,7 +87,6 @@ def get_multiplier_closure(digit):
 
 
 def get_divisor_closure(digit):
-
     def digit_closure(number):
         """
         Closure around digit.
@@ -87,6 +97,17 @@ def get_divisor_closure(digit):
             number = str(int(number) // int(digit))
 
         return number
+
+    return digit_closure
+
+
+def get_mapper_closure(digit_0, digit_1):
+    def digit_closure(number):
+        """
+        Closure around digit.
+        """
+        number = number.replace(digit_0, digit_1)
+        return str(int(number))  # in case of leading zeros
 
     return digit_closure
 
@@ -122,7 +143,12 @@ def parse_mappers(line):
     mappers = []
 
     for match in re.finditer(r"\[(?P<src>\d)->(?P<dst>\d)\]", line):
-        mappers.append((match.group("src"), match.group("dst")))
+        mappers.append(
+            get_mapper_closure(
+                match.group("src"),
+                match.group("dst"),
+            ),
+        )
 
     return mappers
 
