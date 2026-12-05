@@ -18,8 +18,21 @@ class Buttons:
 
 
 def solve(buttons):
-    print(buttons)
+    total = 0
     breakpoint()
+    for sequence in generate_sequences(buttons):
+        total += evaluate_sequence(sequence)
+
+    return total
+
+
+def evaluate_sequence(sequence):
+    number = "0"
+
+    for button in sequence:
+        number = button(number)
+
+    return number
 
 
 def parse(line):
@@ -31,11 +44,26 @@ def parse(line):
     )
 
 
+def get_digit_closure(digit):
+    def digit_closure(number):
+        """
+        Closure around digit.
+        """
+        if number == "0":
+            number = str(digit)
+        else:
+            number += str(digit)
+
+        return number
+
+    return digit_closure
+
+
 def parse_digits(line):
     digits = []
 
     for match in re.finditer(r"\[(?P<digit>\d)\]", line):
-        digits.append(match.group("digit"))
+        digits.append(get_digit_closure(match.group("digit")))
 
     return digits
 
