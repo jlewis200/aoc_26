@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
 
-import itertools
 import numpy as np
 
 from aoc_data_structures import VectorTuple
@@ -21,32 +20,69 @@ def solve(grid):
 
 def count_squares(corner_0, coords_subset):
     """
-    Count the number of squares.
+    Count the number of squares:
+    - choose an arbitrary 1st corner (corner_0) from coordinates set
+    - choose an arbitrary 2nd corner (corner_1) from coordinates set
+    - assume these are both part of a valid square
+    - determine where the other corners (corner_2, corner_3) of a valid square would be
+    - increment count if all corners exist in the coordinates set
 
-    - choose an arbitrary 2nd corner (corner_1)
-    - determine where the other corners (corner_2, corner_3) must be
-    - increment count if all corners exist in the set
-
-    The method of determining corner_2 is slightly depending on
+    The method of determining corner_2 varies slightly depending on
     corner_0->corner_1 points left versus corner_0->corner_1 points right.
 
-
-    A list is used for the cords_subset because we need to maintain traversal
-    order.   needs to be maintained so the corner_1s are considered for the same
+    This approach will consider valid squares in both clockwise/anti-clockwise
+    order.  The squares are stored as unordered sets of corners to avoid counting
+    duplicates.
     """
     squares = set()
 
     for corner_1 in coords_subset:
-        corner_2, corner_3 = get_other_corners(corner_0, corner_1)
+        corners = {corner_1} | set(get_other_corners(corner_0, corner_1))
 
-        if (corner_2 in coords_subset) and (corner_3 in coords_subset):
-            squares.add(frozenset({corner_0, corner_1, corner_2, corner_3}))
+        if corners <= coords_subset:
+            squares.add(frozenset(corners))
 
     return len(squares)
 
 
 def get_other_corners(corner_0, corner_1):
-    # guaranteed to be to the right or below corner_0
+    """
+    Get other corners given corner_0 and corner_1.
+
+    The left-to-right/top-to-bottom iteration within solve() means we only have
+    to consider squares where corner_0 appears at the top; we don't need to
+    consider squares where corner_0 could be at the lowest-height/middle-height.
+
+    For example, given this grid:
+    ? . ?
+    . . .
+    A . B
+    . . .
+    ? . ?
+
+    corner_0 = A and corner_1 = B
+
+    Only this layout needs to be considered:
+    . . .
+    . . .
+    A . B
+    . . .
+    D . C
+
+    This layout does not need to be considered (it would have been detected
+    when corner_0 = D):
+    D . C
+    . . .
+    A . B
+    . . .
+    . . .
+
+    Given corner_0 is at the top, there are 2 cases:
+    - corner_1 is to the right of corner_0
+      - use clockwise algorithm
+    - corner_1 is to the inline/left-of and below corner_0
+      - use anti-clockwise algorithm
+    """
     delta = corner_1 - corner_0
 
     if delta[1] > 0:
