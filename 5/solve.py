@@ -27,21 +27,14 @@ def solve(buttons):
 
 
 def generate_sequences(buttons):
-    # yield [buttons.digits[0], buttons.digits[0], buttons.digits[0]]
-    # yield [buttons.digits[0], buttons.multipliers[0]]
-    # yield [buttons.digits[0], buttons.multipliers[0], buttons.mappers[0]]
-    # yield [buttons.digits[0], buttons.divisors[0]]
-    # yield [buttons.digits[0], octal, backspace]
     button_list = [octal, backspace]
     button_list.extend(buttons.digits)
     button_list.extend(buttons.multipliers)
     button_list.extend(buttons.divisors)
     button_list.extend(buttons.mappers)
 
-    yield from itertools.product(button_list, repeat=0)
-    yield from itertools.product(button_list, repeat=1)
-    yield from itertools.product(button_list, repeat=2)
-    yield from itertools.product(button_list, repeat=3)
+    for repeat in range(4):
+        yield from itertools.product(button_list, repeat=repeat)
 
 
 def evaluate_sequence(sequence):
@@ -50,7 +43,6 @@ def evaluate_sequence(sequence):
     for button in sequence:
         number = button(number)
 
-    print(number)
     return int(number)
 
 
