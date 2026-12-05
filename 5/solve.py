@@ -18,19 +18,30 @@ class Buttons:
 
 
 def solve(buttons):
-    total = 0
+    reachable = set()
 
     for sequence in generate_sequences(buttons):
-        total += evaluate_sequence(sequence)
+        reachable.add(evaluate_sequence(sequence))
 
-    return total
+    return sum(reachable)
 
 
 def generate_sequences(buttons):
-    yield [buttons.digits[0], buttons.digits[0], buttons.digits[0]]
-    yield [buttons.digits[0], buttons.multipliers[0]]
-    yield [buttons.digits[0], buttons.multipliers[0], buttons.mappers[0]]
-    yield [buttons.digits[0], buttons.divisors[0]]
+    # yield [buttons.digits[0], buttons.digits[0], buttons.digits[0]]
+    # yield [buttons.digits[0], buttons.multipliers[0]]
+    # yield [buttons.digits[0], buttons.multipliers[0], buttons.mappers[0]]
+    # yield [buttons.digits[0], buttons.divisors[0]]
+    # yield [buttons.digits[0], octal, backspace]
+    button_list = [octal, backspace]
+    button_list.extend(buttons.digits)
+    button_list.extend(buttons.multipliers)
+    button_list.extend(buttons.divisors)
+    button_list.extend(buttons.mappers)
+
+    yield from itertools.product(button_list, repeat=0)
+    yield from itertools.product(button_list, repeat=1)
+    yield from itertools.product(button_list, repeat=2)
+    yield from itertools.product(button_list, repeat=3)
 
 
 def evaluate_sequence(sequence):
@@ -54,6 +65,13 @@ def parse(line):
 
 def octal(number):
     return f"{int(number):o}"
+
+
+def backspace(number):
+    if len(number) == 1:
+        return "0"
+
+    return number[:-1]
 
 
 def get_digit_closure(digit):
