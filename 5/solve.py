@@ -1,43 +1,26 @@
 #!/usr/bin/env python3
 
 import re
-import math
 import itertools
-from dataclasses import dataclass
 
-import numpy as np
 import networkx as nx
-
-
-@dataclass
-class Buttons:
-    digits: list
-    multipliers: list
-    divisors: list
-    mappers: list
 
 
 def solve(buttons):
     reachable = set()
 
     for sequence in generate_sequences(buttons):
-        reachable.add(evaluate_sequence(sequence))
+        reachable.add(evaluate_sequence(sequence, reachable))
 
     return sum(reachable)
 
 
 def generate_sequences(buttons):
-    button_list = [octal, backspace]
-    button_list.extend(buttons.digits)
-    button_list.extend(buttons.multipliers)
-    button_list.extend(buttons.divisors)
-    button_list.extend(buttons.mappers)
-
     for repeat in range(4):
-        yield from itertools.product(button_list, repeat=repeat)
+        yield from itertools.product(buttons, repeat=repeat)
 
 
-def evaluate_sequence(sequence):
+def evaluate_sequence(sequence, reachable):
     number = "0"
 
     for button in sequence:
@@ -47,11 +30,12 @@ def evaluate_sequence(sequence):
 
 
 def parse(line):
-    return Buttons(
-        parse_digits(line),
-        parse_multipliers(line),
-        parse_divisors(line),
-        parse_mappers(line),
+    return (
+        [octal, backspace]
+        + parse_digits(line)
+        + parse_multipliers(line)
+        + parse_divisors(line)
+        + parse_mappers(line)
     )
 
 
