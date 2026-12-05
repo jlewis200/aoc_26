@@ -3,26 +3,46 @@
 import re
 import math
 import itertools
+from dataclasses import dataclass
+
 import numpy as np
 import networkx as nx
 
 
-def solve(parsed):
+@dataclass
+class Buttons:
+    digits: list
+    multipliers: list
+    divisors: list
+    mappers: list
+
+
+def solve(buttons):
+    print(buttons)
     breakpoint()
 
 
-def parse(lines):
-    parsed = []
+def parse(line):
+    return Buttons(
+        parse_digits(line),
+        [],  # parse_multipliers(line),
+        [],  # parse_divisors(line),
+        [],  # parse_mappers(line),
+    )
 
-    for line in lines:
-        parsed.append(line)  # do something more useful here
 
-    return parsed
+def parse_digits(line):
+    digits = []
+
+    for match in re.finditer(r"\[(?P<digit>\d)\]", line):
+        digits.append(match.group("digit"))
+
+    return digits
 
 
 def read_file(filename):
     with open(filename, encoding="utf-8") as f_in:
-        return f_in.readlines()
+        return f_in.read()
 
 
 def main(filename, expected=None):
