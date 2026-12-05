@@ -10,8 +10,7 @@ from aoc_data_structures.grid_helpers import parse
 def solve(grid):
     square_counts = 0
     coords = get_coords(grid)
-    # coords_subset = set(coords)
-    coords_subset = coords.copy()
+    coords_subset = set(coords)
 
     for coord in coords:
         coords_subset.remove(coord)
@@ -35,17 +34,15 @@ def count_squares(corner_0, coords_subset):
     A list is used for the cords_subset because we need to maintain traversal
     order.   needs to be maintained so the corner_1s are considered for the same
     """
-    square_count = 0
-    coords_subset = coords_subset.copy()
+    squares = set()
 
-    while len(coords_subset) > 0:
-        corner_1 = coords_subset.pop(0)
+    for corner_1 in coords_subset:
         corner_2, corner_3 = get_other_corners(corner_0, corner_1)
 
         if (corner_2 in coords_subset) and (corner_3 in coords_subset):
-            square_count += 1
+            squares.add(frozenset({corner_0, corner_1, corner_2, corner_3}))
 
-    return square_count
+    return len(squares)
 
 
 def get_other_corners(corner_0, corner_1):
