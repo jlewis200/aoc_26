@@ -4,17 +4,7 @@ import itertools
 import numpy as np
 
 from aoc_data_structures import VectorTuple
-from aoc_data_structures.grid_helpers import parse, grid_str
-
-
-def reverse(vt):
-    return VectorTuple(*vt[::-1])
-
-
-def negate(vt, y=False, x=False):
-    y = -1 if y else 1
-    x = -1 if x else 1
-    return VectorTuple(vt[0] * y, vt[1] * x)
+from aoc_data_structures.grid_helpers import parse
 
 
 def solve(grid):
@@ -40,31 +30,49 @@ def count_squares(corner_0, coords_subset):
 
     The method of determining corner_2 is slightly depending on
     corner_0->corner_1 points left versus corner_0->corner_1 points right.
+
+
+    A list is used for the cords_subset because we need to maintain traversal
+    order.   needs to be maintained so the corner_1s are considered for the same
     """
     square_count = 0
     coords_subset = coords_subset.copy()
 
     while len(coords_subset) > 0:
         corner_1 = coords_subset.pop(0)
-        # guaranteed to be to the right or below corner_0
-        delta = corner_1 - corner_0
-
-        if delta[1] > 0:
-            # other_coord to the right of coord, same y or below
-            # determine other corners in clockwise order
-            corner_2 = corner_1 + negate(reverse(delta), x=True)
-
-        else:
-            # other_coord to the left of coord, below guaranteed based on left-to-right/top-to-bottom iteration
-            # determine other corners in anti-clockwise order
-            corner_2 = corner_1 + negate(reverse(delta), y=True)
-
-        corner_3 = corner_2 + negate(delta, x=True, y=True)
+        corner_2, corner_3 = get_other_corners(corner_0, corner_1)
 
         if (corner_2 in coords_subset) and (corner_3 in coords_subset):
             square_count += 1
 
     return square_count
+
+
+def get_other_corners(corner_0, corner_1):
+    # guaranteed to be to the right or below corner_0
+    delta = corner_1 - corner_0
+
+    if delta[1] > 0:
+        # other_coord to the right, use clockwise algorithm
+        corner_2 = corner_1 + negate(reverse(delta), x=True)
+
+    else:
+        # other_coord to the left, use anti-clockwise algorithm
+        corner_2 = corner_1 + negate(reverse(delta), y=True)
+
+    corner_3 = corner_2 + negate(delta, x=True, y=True)
+
+    return corner_2, corner_3
+
+
+def reverse(vt):
+    return VectorTuple(*vt[::-1])
+
+
+def negate(vt, y=False, x=False):
+    y = -1 if y else 1
+    x = -1 if x else 1
+    return VectorTuple(vt[0] * y, vt[1] * x)
 
 
 def get_coords(grid):
@@ -75,17 +83,6 @@ def get_coords(grid):
 
     coords = sorted(coords, key=sort_key)
     return list(map(lambda x: VectorTuple(int(x[0]), int(x[1])), coords))
-
-
-def generate_sub_grids(grid):
-    """
-    Generate every square sub grid sized 2+
-    """
-    for y, x in itertools.product(range(grid.shape[1]), range(grid.shape[0])):
-        max_delta = min(grid.shape[0] - y, grid.shape[1] - x)
-
-        for delta in range(2, 1 + max_delta):
-            yield grid[y : y + delta, x : x + delta]
 
 
 def read_file(filename):
