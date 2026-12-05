@@ -25,7 +25,7 @@ def solve(buttons):
 def parse(line):
     return Buttons(
         parse_digits(line),
-        [],  # parse_multipliers(line),
+        parse_multipliers(line),
         [],  # parse_divisors(line),
         [],  # parse_mappers(line),
     )
@@ -38,6 +38,15 @@ def parse_digits(line):
         digits.append(match.group("digit"))
 
     return digits
+
+
+def parse_multipliers(line):
+    multipliers = []
+
+    for match in re.finditer(r"\[\*(?P<multiplier>\d)\]", line):
+        multipliers.append(match.group("multiplier"))
+
+    return multipliers
 
 
 def read_file(filename):
