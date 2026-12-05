@@ -1,57 +1,37 @@
 #!/usr/bin/env python3
 
 import re
-import math
 import itertools
-from dataclasses import dataclass
+import sys
 
-import numpy as np
 import networkx as nx
 
-
-@dataclass
-class Buttons:
-    digits: list
-    multipliers: list
-    divisors: list
-    mappers: list
+sys.setrecursionlimit(10000)
 
 
 def solve(buttons):
     reachable = set()
-
-    for sequence in generate_sequences(buttons):
-        reachable.add(evaluate_sequence(sequence))
-
-    return sum(reachable)
+    dfs(buttons, reachable, "0")
+    return sum(map(int, reachable))
 
 
-def generate_sequences(buttons):
-    button_list = [octal, backspace]
-    button_list.extend(buttons.digits)
-    button_list.extend(buttons.multipliers)
-    button_list.extend(buttons.divisors)
-    button_list.extend(buttons.mappers)
+def dfs(buttons, reachable, number):
+    if number in reachable or len(number) > 4:
+        return
 
-    for repeat in range(4):
-        yield from itertools.product(button_list, repeat=repeat)
+    reachable.add(number)
 
-
-def evaluate_sequence(sequence):
-    number = "0"
-
-    for button in sequence:
-        number = button(number)
-
-    return int(number)
+    for button in buttons:
+        dfs(buttons, reachable, button(number))
 
 
 def parse(line):
-    return Buttons(
-        parse_digits(line),
-        parse_multipliers(line),
-        parse_divisors(line),
-        parse_mappers(line),
+    return (
+        [octal, backspace]
+        + parse_digits(line)
+        + parse_multipliers(line)
+        + parse_divisors(line)
+        + parse_mappers(line)
     )
 
 
@@ -176,5 +156,5 @@ def main(filename, expected=None):
 
 
 if __name__ == "__main__":
-    main("test_0.txt", 4268)
+    main("test_0.txt", 35332647)
     main("input.txt")
