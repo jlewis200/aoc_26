@@ -75,6 +75,22 @@ def get_multiplier_closure(digit):
     return digit_closure
 
 
+def get_divisor_closure(digit):
+
+    def digit_closure(number):
+        """
+        Closure around digit.
+        """
+        if number == "0":
+            pass
+        else:
+            number = str(int(number) // int(digit))
+
+        return number
+
+    return digit_closure
+
+
 def parse_digits(line):
     digits = []
 
@@ -97,7 +113,7 @@ def parse_divisors(line):
     digits = []
 
     for match in re.finditer(r"\[/(?P<digit>\d)\]", line):
-        digits.append(match.group("digit"))
+        digits.append(get_divisor_closure(match.group("digit")))
 
     return digits
 
