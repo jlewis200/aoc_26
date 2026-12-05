@@ -48,14 +48,12 @@ def get_digit_closure(digit):
 
     def digit_closure(number):
         """
-        Closure around digit.
+        Closure around str digit.
         """
         if number == "0":
-            number = str(digit)
-        else:
-            number += str(digit)
+            return digit
 
-        return number
+        return number + digit
 
     return digit_closure
 
@@ -63,14 +61,12 @@ def get_digit_closure(digit):
 def get_multiplier_closure(digit):
     def digit_closure(number):
         """
-        Closure around digit.
+        Closure around str digit.
         """
         if number == "0":
-            pass
-        else:
-            number = str(int(number) * int(digit))
+            return "0"
 
-        return number
+        return str(int(number) * int(digit))
 
     return digit_closure
 
@@ -78,14 +74,12 @@ def get_multiplier_closure(digit):
 def get_divisor_closure(digit):
     def digit_closure(number):
         """
-        Closure around digit.
+        Closure around str digit.
         """
         if number == "0":
-            pass
-        else:
-            number = str(int(number) // int(digit))
+            return "0"
 
-        return number
+        return str(int(number) // int(digit))
 
     return digit_closure
 
@@ -93,7 +87,7 @@ def get_divisor_closure(digit):
 def get_mapper_closure(digit_0, digit_1):
     def digit_closure(number):
         """
-        Closure around digit.
+        Closure around str digit.
         """
         number = number.replace(digit_0, digit_1)
         return str(int(number))  # trim leading zeros
