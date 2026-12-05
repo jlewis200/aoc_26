@@ -13,6 +13,12 @@ def solve(buttons):
 
 
 def dfs(buttons, reachable, number):
+    """
+    DFS through through layers of buttons.  DFS means we explore the children of
+    a number to completion before backtracking, so we can use a caching approach
+    and terminate branches with numbers we've already seen and added to
+    reachable.
+    """
     if number in reachable or len(number) > 4:
         return
 
@@ -34,6 +40,12 @@ def backspace(number):
 
 
 def get_digit_closure(digit):
+    """
+    Enclose the value of digit within digit_closure().  This allows multiple
+    versions of the same function, but with different constants, which
+    simplifies the DFS logic.
+    """
+
     def digit_closure(number):
         """
         Closure around digit.
@@ -84,7 +96,7 @@ def get_mapper_closure(digit_0, digit_1):
         Closure around digit.
         """
         number = number.replace(digit_0, digit_1)
-        return str(int(number))  # in case of leading zeros
+        return str(int(number))  # trim leading zeros
 
     return digit_closure
 
