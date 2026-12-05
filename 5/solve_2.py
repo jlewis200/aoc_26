@@ -1,10 +1,7 @@
 #!/usr/bin/env python3
 
 import re
-import itertools
 import sys
-
-import networkx as nx
 
 sys.setrecursionlimit(10000)
 
@@ -23,16 +20,6 @@ def dfs(buttons, reachable, number):
 
     for button in buttons:
         dfs(buttons, reachable, button(number))
-
-
-def parse(line):
-    return (
-        [octal, backspace]
-        + parse_digits(line)
-        + parse_multipliers(line)
-        + parse_divisors(line)
-        + parse_mappers(line)
-    )
 
 
 def octal(number):
@@ -100,6 +87,16 @@ def get_mapper_closure(digit_0, digit_1):
         return str(int(number))  # in case of leading zeros
 
     return digit_closure
+
+
+def parse(line):
+    return (
+        [octal, backspace]
+        + parse_digits(line)
+        + parse_multipliers(line)
+        + parse_divisors(line)
+        + parse_mappers(line)
+    )
 
 
 def parse_digits(line):
