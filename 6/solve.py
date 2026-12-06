@@ -7,17 +7,31 @@ import numpy as np
 import networkx as nx
 
 
-def solve(parsed):
-    breakpoint()
+def solve(edges):
+    graph = nx.Graph(edges)
+    centrality = nx.centrality.betweenness_centrality(graph)
+    centrality = tuple(centrality.items())
+    
+    def sort_key(item):
+        return item[1]
+
+    centrality = sorted(centrality, key=sort_key)
+    return centrality[-1][0]
 
 
 def parse(lines):
-    parsed = []
+    edges = []
 
     for line in lines:
-        parsed.append(line)  # do something more useful here
+        match = re.search(
+            "(?P<src>\d+)-(?P<dsts>.+)",
+            line,
+        )
 
-    return parsed
+        for dst in match.group("dsts").split(","):
+            edges.append((int(match.group("src")), int(dst)))
+
+    return edges
 
 
 def read_file(filename):
@@ -33,5 +47,5 @@ def main(filename, expected=None):
 
 
 if __name__ == "__main__":
-    main("test_0.txt", None)
+    main("test_0.txt", 6)
     main("input.txt")
