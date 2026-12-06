@@ -9,42 +9,42 @@ import networkx as nx
 from aoc_data_structures import VectorTuple
 
 
+def get_corners(graph, center_node):
+    lengths = nx.shortest_path_length(graph, center_node)
+    corners = sorted(lengths.items(), key=lambda x: x[1])[-4:]
+    top_left, _ = corners.pop(0)
+
+    paths = [nx.shortest_path(graph, top_left, other[0]) for other in corners]
+    paths = sorted(paths, key=lambda x: len(x))
+    top_left, *_, top_right = paths.pop(0)
+
+    return top_left, top_right
+
+
 def solve(edges):
     graph = nx.Graph(edges)
-    center_node, centrality = get_center_node(graph)
+    center_node = get_center_node(graph)
+    top_left, top_right = get_corners(graph, center_node)
     node_coords = {}
-
-    corners = centrality[:4]
-    tl = corners.pop(0)[0]  # arbitrary starting node for top left corner
-
-    paths = [nx.shortest_path(graph, tl, other[0]) for other in corners]
-    lengths = [len(path) for path in paths]
-    combined = zip(lengths, paths)
-    combined = sorted(combined)
-    top_edge_path = combined[0][
-        1
-    ]  # arbitrary edge chosen to be "top"; sorting pushes the diagonal to end of list leaving orthonal at indicies 0, 1
-
-    tr = top_edge_path[-1]
 
     coord = VectorTuple(0, 0)
 
-    while tl is not None:
-        top_edge_path = nx.shortest_path(graph, tl, tr)
+    while top_left is not None:
+        top_edge_path = nx.shortest_path(graph, top_left, top_right)
 
         # get the next layer's top-left before removing nodes
-        next_tl = None
-        for other in graph[tl].keys():
+        next_top_left = None
+        for other in graph[top_left].keys():
             if other in top_edge_path:
                 continue
-            next_tl = other
+            next_top_left = other
             break
 
-        next_tr = None
-        for other in graph[tr].keys():
+        next_top_right = None
+        for other in graph[top_right].keys():
             if other in top_edge_path:
                 continue
-            next_tr = other
+            next_top_right = other
             break
 
         for node in top_edge_path:
@@ -53,8 +53,8 @@ def solve(edges):
             graph.remove_node(node)
 
         print(node_coords)
-        tl = next_tl
-        tr = next_tr
+        top_left = next_top_left
+        top_right = next_top_right
         coord = VectorTuple(coord[0] + 1, 0)
 
     array = np.zeros((coord[0], coord[0]), dtype=int)
@@ -96,7 +96,7 @@ def get_center_node(graph):
         return item[1]
 
     centrality = sorted(centrality, key=sort_key)
-    return centrality[-1][0], centrality
+    return centrality[-1][0]
 
 
 def parse(lines):
