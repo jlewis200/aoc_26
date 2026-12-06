@@ -1,9 +1,6 @@
 #!/usr/bin/env python3
 
 import re
-import math
-import itertools
-import numpy as np
 import networkx as nx
 
 
@@ -11,7 +8,7 @@ def solve(edges):
     graph = nx.Graph(edges)
     centrality = nx.centrality.betweenness_centrality(graph)
     centrality = tuple(centrality.items())
-    
+
     def sort_key(item):
         return item[1]
 
@@ -24,7 +21,7 @@ def parse(lines):
 
     for line in lines:
         match = re.search(
-            "(?P<src>\d+)-(?P<dsts>.+)",
+            r"(?P<src>\d+)-(?P<dsts>.+)",
             line,
         )
 
