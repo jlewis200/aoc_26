@@ -1,12 +1,34 @@
 #!/usr/bin/env python3
 
 import re
-import math
-import itertools
 import numpy as np
 import networkx as nx
 
 from aoc_data_structures import VectorTuple
+
+
+def solve(edges):
+    graph = nx.Graph(edges)
+    center_node = get_center_node(graph)
+    top_left, top_right = get_corners(graph, center_node)
+    node_coords = {}
+    coord = VectorTuple(0, 0)
+
+    while top_left is not None:
+        top_edge_path = nx.shortest_path(graph, top_left, top_right)
+        next_top_left = get_next_layer_node(top_left, graph, top_edge_path)
+        next_top_right = get_next_layer_node(top_right, graph, top_edge_path)
+
+        for node in top_edge_path:
+            node_coords[node] = coord
+            coord += VectorTuple(0, 1)  # move right
+            graph.remove_node(node)
+
+        top_left = next_top_left
+        top_right = next_top_right
+        coord = VectorTuple(coord[0] + 1, 0)
+
+    return resolve_rotation(node_coords, coord[0])
 
 
 def get_corners(graph, center_node):
@@ -15,49 +37,21 @@ def get_corners(graph, center_node):
     top_left, _ = corners.pop(0)
 
     paths = [nx.shortest_path(graph, top_left, other[0]) for other in corners]
-    paths = sorted(paths, key=lambda x: len(x))
+    paths = sorted(paths, key=len)
     top_left, *_, top_right = paths.pop(0)
 
     return top_left, top_right
 
 
-def solve(edges):
-    graph = nx.Graph(edges)
-    center_node = get_center_node(graph)
-    top_left, top_right = get_corners(graph, center_node)
-    node_coords = {}
+def get_next_layer_node(coord, graph, top_edge_path):
+    for other in graph[coord].keys():
+        if other not in top_edge_path:
+            return other
 
-    coord = VectorTuple(0, 0)
 
-    while top_left is not None:
-        top_edge_path = nx.shortest_path(graph, top_left, top_right)
+def resolve_rotation(node_coords, size):
+    array = np.zeros((size, size), dtype=int)
 
-        # get the next layer's top-left before removing nodes
-        next_top_left = None
-        for other in graph[top_left].keys():
-            if other in top_edge_path:
-                continue
-            next_top_left = other
-            break
-
-        next_top_right = None
-        for other in graph[top_right].keys():
-            if other in top_edge_path:
-                continue
-            next_top_right = other
-            break
-
-        for node in top_edge_path:
-            node_coords[node] = coord
-            coord += VectorTuple(0, 1)  # move right
-            graph.remove_node(node)
-
-        print(node_coords)
-        top_left = next_top_left
-        top_right = next_top_right
-        coord = VectorTuple(coord[0] + 1, 0)
-
-    array = np.zeros((coord[0], coord[0]), dtype=int)
     for node, coord in node_coords.items():
         array[coord] = node
 
@@ -104,7 +98,7 @@ def parse(lines):
 
     for line in lines:
         match = re.search(
-            "(?P<src>\d+)-(?P<dsts>.+)",
+            r"(?P<src>\d+)-(?P<dsts>.+)",
             line,
         )
 
@@ -127,5 +121,4 @@ def main(filename, expected=None):
 
 
 if __name__ == "__main__":
-    main("test_0.txt")
     main("input.txt")
