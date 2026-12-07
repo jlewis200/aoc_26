@@ -34,14 +34,30 @@ def add_relative(solver, relative, symbols):
         solver.add(symbol_0_x == symbol_1_x + delta_x)
 
 
+def add_central(solver, central, symbols):
+    for node_0, (node_1, node_2) in central.items():
+        symbol_0_y, symbol_0_x = get_symbols(node_0, symbols)
+        symbol_1_y, symbol_1_x = get_symbols(node_1, symbols)
+        symbol_2_y, symbol_2_x = get_symbols(node_2, symbols)
+
+        # idk how // floor div will behave here
+        solver.add(symbol_0_y * 2 == symbol_1_y + symbol_2_y)
+        solver.add(symbol_0_x * 2 == symbol_1_x + symbol_2_x)
+
+
 def solve(absolute, relative, central):
     solver = Solver()
     symbols = {}
 
     add_absolute(solver, absolute, symbols)
     add_relative(solver, relative, symbols)
+    add_central(solver, central, symbols)
 
-    breakpoint()
+    solver.check()
+    model = solver.model()
+    y = model[symbols["SHOVEL"][0]].as_long()
+    x = model[symbols["SHOVEL"][1]].as_long()
+    return f"{y},{x}"
 
 
 def parse(lines):
@@ -102,5 +118,5 @@ def main(filename, expected=None):
 
 
 if __name__ == "__main__":
-    main("test_0.txt", (10185, 13797))
+    main("test_0.txt", "10185,13797")
     main("input.txt")
