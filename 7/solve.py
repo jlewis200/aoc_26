@@ -5,9 +5,29 @@ import math
 import itertools
 import numpy as np
 import networkx as nx
+from z3 import *
+
+
+def get_symbols(node, symbols):
+    symbol_y = Int(f"{node}_y")
+    symbol_x = Int(f"{node}_x")
+    symbols[node] = (symbol_y, symbol_x)
+    return symbol_y, symbol_x
+
+
+def add_absolute(solver, absolute, symbols):
+    for node, (y, x) in absolute.items():
+        symbol_y, symbol_x = get_symbols(node, symbols)
+        solver.add(symbol_y == y)
+        solver.add(symbol_x == x)
 
 
 def solve(absolute, relative, central):
+    solver = Solver()
+    symbols = {}
+
+    add_absolute(solver, absolute, symbols)
+
     breakpoint()
 
 
