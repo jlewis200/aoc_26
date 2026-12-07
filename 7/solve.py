@@ -9,10 +9,14 @@ from z3 import *
 
 
 def get_symbols(node, symbols):
-    symbol_y = Int(f"{node}_y")
-    symbol_x = Int(f"{node}_x")
-    symbols[node] = (symbol_y, symbol_x)
-    return symbol_y, symbol_x
+    try:
+        return symbols[node]
+
+    except KeyError:
+        symbol_y = Int(f"{node}_y")
+        symbol_x = Int(f"{node}_x")
+        symbols[node] = (symbol_y, symbol_x)
+        return symbol_y, symbol_x
 
 
 def add_absolute(solver, absolute, symbols):
@@ -22,11 +26,20 @@ def add_absolute(solver, absolute, symbols):
         solver.add(symbol_x == x)
 
 
+def add_relative(solver, relative, symbols):
+    for (node_0, node_1), (delta_y, delta_x) in relative.items():
+        symbol_0_y, symbol_0_x = get_symbols(node_0, symbols)
+        symbol_1_y, symbol_1_x = get_symbols(node_1, symbols)
+        solver.add(symbol_0_y == symbol_1_y + delta_y)
+        solver.add(symbol_0_x == symbol_1_x + delta_x)
+
+
 def solve(absolute, relative, central):
     solver = Solver()
     symbols = {}
 
     add_absolute(solver, absolute, symbols)
+    add_relative(solver, relative, symbols)
 
     breakpoint()
 
