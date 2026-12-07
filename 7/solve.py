@@ -3,7 +3,7 @@
 import re
 import math
 import itertools
-from collections import defaultdict
+from collections import defaultdict, deque
 import numpy as np
 import networkx as nx
 from z3 import *
@@ -30,6 +30,8 @@ def add_absolute(solver, symbols, node, instruction):
     solver.add(symbol_x == x)
     check_validity(solver)
 
+    return ()
+
 
 def add_relative(solver, symbols, node, instruction):
     print(node, instruction)
@@ -41,6 +43,8 @@ def add_relative(solver, symbols, node, instruction):
     check_validity(solver)
     solver.add(symbol_0_x == symbol_1_x + delta_x)
     check_validity(solver)
+
+    return (node_1,)
 
 
 def add_central(solver, symbols, node, instruction):
@@ -57,6 +61,7 @@ def add_central(solver, symbols, node, instruction):
     solver.add(symbol_0_x * 2 == symbol_1_x + symbol_2_x)
     check_validity(solver)
 
+    return node_1, node_2
 
 def check_validity(solver):
     if solver.check() != sat:
@@ -66,13 +71,13 @@ def check_validity(solver):
 
 def add_instruction(solver, symbols, node, instruction):
     if len(instruction) == 3:
-        add_relative(solver, symbols, node, instruction)
+        return add_relative(solver, symbols, node, instruction)
 
     elif isinstance(instruction[0], str):
-        add_central(solver, symbols, node, instruction)
+        return add_central(solver, symbols, node, instruction)
 
     elif isinstance(instruction[0], int):
-        add_absolute(solver, symbols, node, instruction)
+        return add_absolute(solver, symbols, node, instruction)
 
     else:
         raise ValueError(f"unexpected:  {instruction}")
@@ -82,9 +87,27 @@ def solve(instructions):
     solver = Solver()
     symbols = {}
 
-    for node, node_instructions in instructions.items():
-        for instruction in node_instructions:
-            add_instruction(solver, symbols, node, instruction)
+#    for node in instructions:
+#        for instruction in instructions[node]:
+#            add_instruction(solver, symbols, node, instruction)
+
+    queue = deque(["SHOVEL"])
+    visited = set()
+
+    while len(queue) > 0:
+        node = queue.popleft()
+        
+        if node in visited:
+            continue
+       
+        visited.add(node)
+
+        for instruction in instructions[node]:
+            dependencies = add_instruction(solver, symbols, node, instruction)
+            
+            for dependency in dependencies:
+                queue.append(dependency)
+
 
     if solver.check() == sat:
         model = solver.model()
