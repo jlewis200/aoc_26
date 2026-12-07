@@ -21,28 +21,43 @@ def get_symbols(node, symbols):
 
 def add_absolute(solver, absolute, symbols):
     for node, (y, x) in absolute.items():
+        print(node, (y, x))
         symbol_y, symbol_x = get_symbols(node, symbols)
         solver.add(symbol_y == y)
+        check_validity(solver)
         solver.add(symbol_x == x)
+        check_validity(solver)
 
 
 def add_relative(solver, relative, symbols):
     for (node_0, node_1), (delta_y, delta_x) in relative.items():
+        print((node_0, node_1), (delta_y, delta_x))
         symbol_0_y, symbol_0_x = get_symbols(node_0, symbols)
         symbol_1_y, symbol_1_x = get_symbols(node_1, symbols)
         solver.add(symbol_0_y == symbol_1_y + delta_y)
+        check_validity(solver)
         solver.add(symbol_0_x == symbol_1_x + delta_x)
+        check_validity(solver)
 
 
 def add_central(solver, central, symbols):
     for node_0, (node_1, node_2) in central.items():
+        print(node_0, (node_1, node_2))
         symbol_0_y, symbol_0_x = get_symbols(node_0, symbols)
         symbol_1_y, symbol_1_x = get_symbols(node_1, symbols)
         symbol_2_y, symbol_2_x = get_symbols(node_2, symbols)
 
         # idk how // floor div will behave here
         solver.add(symbol_0_y * 2 == symbol_1_y + symbol_2_y)
+        check_validity(solver)
         solver.add(symbol_0_x * 2 == symbol_1_x + symbol_2_x)
+        check_validity(solver)
+
+
+def check_validity(solver):
+    if solver.check() != sat:
+        print("unsat")
+        breakpoint()
 
 
 def solve(absolute, relative, central):
@@ -53,11 +68,14 @@ def solve(absolute, relative, central):
     add_relative(solver, relative, symbols)
     add_central(solver, central, symbols)
 
-    solver.check()
-    model = solver.model()
-    y = model[symbols["SHOVEL"][0]].as_long()
-    x = model[symbols["SHOVEL"][1]].as_long()
-    return f"{y},{x}"
+    if solver.check() == sat:
+        model = solver.model()
+        y = model[symbols["SHOVEL"][0]].as_long()
+        x = model[symbols["SHOVEL"][1]].as_long()
+        return f"{y},{x}"
+
+    breakpoint()
+    raise ValueError("model is unsat")
 
 
 def parse(lines):
