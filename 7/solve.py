@@ -64,15 +64,15 @@ def check_validity(solver):
         breakpoint()
 
 
-def add_instruction(solver, symbols, instruction):
+def add_instruction(solver, symbols, node, instruction):
     if len(instruction) == 3:
-        add_relative(solver, symbols)
+        add_relative(solver, symbols, node, instruction)
 
-    elif ininstance(instruction[0], str):
-        add_central(solver, central, symbols)
+    elif isinstance(instruction[0], str):
+        add_central(solver, symbols, node, instruction)
 
-    elif ininstance(instruction[0], int):
-        add_absolute(solver, absolute, symbols)
+    elif isinstance(instruction[0], int):
+        add_absolute(solver, symbols, node, instruction)
 
     else:
         raise ValueError(f"unexpected:  {instruction}")
@@ -82,8 +82,9 @@ def solve(instructions):
     solver = Solver()
     symbols = {}
 
-    for instruction in instructions:
-        add_instruction(solver, symbols, instruction)
+    for node, node_instructions in instructions.items():
+        for instruction in node_instructions:
+            add_instruction(solver, symbols, node, instruction)
 
     if solver.check() == sat:
         model = solver.model()
