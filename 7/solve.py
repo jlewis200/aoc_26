@@ -74,9 +74,6 @@ def solve(absolute, relative, central):
         x = model[symbols["SHOVEL"][1]].as_long()
         return f"{y},{x}"
 
-    breakpoint()
-    raise ValueError("model is unsat")
-
 
 def parse(lines):
     absolute = {}
