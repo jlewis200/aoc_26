@@ -20,39 +20,42 @@ def get_symbols(node, symbols):
         return symbol_y, symbol_x
 
 
-def add_absolute(solver, absolute, symbols):
-    for node, (y, x) in absolute.items():
-        print(node, (y, x))
-        symbol_y, symbol_x = get_symbols(node, symbols)
-        solver.add(symbol_y == y)
-        check_validity(solver)
-        solver.add(symbol_x == x)
-        check_validity(solver)
+def add_absolute(solver, symbols, node, instruction):
+    print(node, instruction)
+    y, x = instruction
+
+    symbol_y, symbol_x = get_symbols(node, symbols)
+    solver.add(symbol_y == y)
+    check_validity(solver)
+    solver.add(symbol_x == x)
+    check_validity(solver)
 
 
-def add_relative(solver, relative, symbols):
-    for (node_0, node_1), (delta_y, delta_x) in relative.items():
-        print((node_0, node_1), (delta_y, delta_x))
-        symbol_0_y, symbol_0_x = get_symbols(node_0, symbols)
-        symbol_1_y, symbol_1_x = get_symbols(node_1, symbols)
-        solver.add(symbol_0_y == symbol_1_y + delta_y)
-        check_validity(solver)
-        solver.add(symbol_0_x == symbol_1_x + delta_x)
-        check_validity(solver)
+def add_relative(solver, symbols, node, instruction):
+    print(node, instruction)
+    delta_y, delta_x, node_1 = instruction
+
+    symbol_0_y, symbol_0_x = get_symbols(node, symbols)
+    symbol_1_y, symbol_1_x = get_symbols(node_1, symbols)
+    solver.add(symbol_0_y == symbol_1_y + delta_y)
+    check_validity(solver)
+    solver.add(symbol_0_x == symbol_1_x + delta_x)
+    check_validity(solver)
 
 
-def add_central(solver, central, symbols):
-    for node_0, (node_1, node_2) in central.items():
-        print(node_0, (node_1, node_2))
-        symbol_0_y, symbol_0_x = get_symbols(node_0, symbols)
-        symbol_1_y, symbol_1_x = get_symbols(node_1, symbols)
-        symbol_2_y, symbol_2_x = get_symbols(node_2, symbols)
+def add_central(solver, symbols, node, instruction):
+    print(node, instruction)
+    node_1, node_2 = instruction
 
-        # idk how // floor div will behave here
-        solver.add(symbol_0_y * 2 == symbol_1_y + symbol_2_y)
-        check_validity(solver)
-        solver.add(symbol_0_x * 2 == symbol_1_x + symbol_2_x)
-        check_validity(solver)
+    symbol_0_y, symbol_0_x = get_symbols(node, symbols)
+    symbol_1_y, symbol_1_x = get_symbols(node_1, symbols)
+    symbol_2_y, symbol_2_x = get_symbols(node_2, symbols)
+
+    # idk how // floor div will behave here
+    solver.add(symbol_0_y * 2 == symbol_1_y + symbol_2_y)
+    check_validity(solver)
+    solver.add(symbol_0_x * 2 == symbol_1_x + symbol_2_x)
+    check_validity(solver)
 
 
 def check_validity(solver):
@@ -61,14 +64,26 @@ def check_validity(solver):
         breakpoint()
 
 
+def add_instruction(solver, symbols, instruction):
+    if len(instruction) == 3:
+        add_relative(solver, symbols)
+
+    elif ininstance(instruction[0], str):
+        add_central(solver, central, symbols)
+
+    elif ininstance(instruction[0], int):
+        add_absolute(solver, absolute, symbols)
+
+    else:
+        raise ValueError(f"unexpected:  {instruction}")
+
+
 def solve(instructions):
-    breakpoint()
     solver = Solver()
     symbols = {}
 
-    add_absolute(solver, absolute, symbols)
-    add_relative(solver, relative, symbols)
-    add_central(solver, central, symbols)
+    for instruction in instructions:
+        add_instruction(solver, symbols, instruction)
 
     if solver.check() == sat:
         model = solver.model()
