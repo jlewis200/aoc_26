@@ -26,8 +26,18 @@ def parse(lines):
             )
 
         elif "from" in line:
-            # from
-            pass
+            match = re.search(
+                r"(?P<node_0>.+) is "
+                r"(?P<delta_y>[+-]\d+),"
+                r"(?P<delta_x>[+-]\d+) from "
+                r"(?P<node_1>.+)\n",
+                line,
+            )
+            relative[(match.group("node_0"), match.group("node_1"))] = (
+                int(match.group("delta_y")),
+                int(match.group("delta_x")),
+            )
+
         elif "between" in line:
             # between
             pass
