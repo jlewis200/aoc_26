@@ -39,8 +39,16 @@ def parse(lines):
             )
 
         elif "between" in line:
-            # between
-            pass
+            match = re.search(
+                r"(?P<node_0>.+) is between "
+                r"(?P<node_1>.+) and "
+                r"(?P<node_2>.+)\n",
+                line,
+            )
+            central[match.group("node_0")] = (
+                match.group("node_1"),
+                match.group("node_2"),
+            )
 
         else:
             raise ValueError(line)
