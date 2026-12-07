@@ -3,6 +3,7 @@
 import re
 import math
 import itertools
+from collections import defaultdict
 import numpy as np
 import networkx as nx
 from z3 import *
@@ -60,7 +61,8 @@ def check_validity(solver):
         breakpoint()
 
 
-def solve(absolute, relative, central):
+def solve(instructions):
+    breakpoint()
     solver = Solver()
     symbols = {}
 
@@ -76,17 +78,17 @@ def solve(absolute, relative, central):
 
 
 def parse(lines):
-    absolute = {}
-    relative = {}
-    central = {}
+    instructions = defaultdict(lambda: [])
 
     for line in lines:
 
         if "is at" in line:
             match = re.search(r"(?P<node>.+) is at (?P<y>\d+),(?P<x>\d+)\n", line)
-            absolute[match.group("node")] = (
-                int(match.group("y")),
-                int(match.group("x")),
+            instructions[match.group("node")].append(
+                (
+                    int(match.group("y")),
+                    int(match.group("x")),
+                )
             )
 
         elif "from" in line:
@@ -97,9 +99,12 @@ def parse(lines):
                 r"(?P<node_1>.+)\n",
                 line,
             )
-            relative[(match.group("node_0"), match.group("node_1"))] = (
-                int(match.group("delta_y")),
-                int(match.group("delta_x")),
+            instructions[match.group("node_0")].append(
+                (
+                    int(match.group("delta_y")),
+                    int(match.group("delta_x")),
+                    match.group("node_1"),
+                )
             )
 
         elif "between" in line:
@@ -109,15 +114,17 @@ def parse(lines):
                 r"(?P<node_2>.+)\n",
                 line,
             )
-            central[match.group("node_0")] = (
-                match.group("node_1"),
-                match.group("node_2"),
+            instructions[match.group("node_0")].append(
+                (
+                    match.group("node_1"),
+                    match.group("node_2"),
+                )
             )
 
         else:
             raise ValueError(line)
 
-    return absolute, relative, central
+    return instructions
 
 
 def read_file(filename):
@@ -126,7 +133,7 @@ def read_file(filename):
 
 
 def main(filename, expected=None):
-    result = solve(*parse(read_file(filename)))
+    result = solve(parse(read_file(filename)))
     print(result)
     if expected is not None:
         assert result == expected
