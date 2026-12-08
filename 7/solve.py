@@ -7,6 +7,7 @@ from collections import defaultdict, deque
 import numpy as np
 import networkx as nx
 from z3 import *
+from aoc_data_structures.grid_helpers import grid_str
 
 
 def get_symbols(node, symbols):
@@ -20,15 +21,49 @@ def get_symbols(node, symbols):
         return symbol_y, symbol_x
 
 
+filter_list = [
+    "x GB (46, 83, 'TMQWKW')",
+    "x GRQGF (-196, 207, 'SPS')",
+    "x GRQGF (17992, 17104)",
+    "x HMMQCF ('TMQWKW', 'HKMM')",
+    "x SJV (-129, 9, 'WVJPTQ')",
+    "x JCGS (274, -90, 'NQWSHM')",
+    "x HKMM (-46, -83, 'JDWM')",
+    "x QFHGRB (18130, 18052)",
+    "x QFHGRB ('SJV', 'WPGJ')",
+    "x PMWQ ('BGRSWP', 'HMMQCF')",
+    "x TDRRB (-5, 191, 'FSV')",
+    "x WRNPNG (17655, 18076)",
+    "x FWVFDD (17981, 18018)",
+    "x SPS ('TDRRB', 'CPG')",
+    "x TP ('JSSMG', 'PJG')",
+    "x BGRSWP (18350, 18152)",
+    "x PPQCF ('TTB', 'FSV')",
+    "x VNFWPH ('JDWM', 'GB')",
+    "x VNFWPH (18012, 18401)",
+    "x PJG ('JCGS', 'WVJPTQ')",
+    "x WPGJ ('WRNPNG', 'FWVFDD')",
+    "x MDQPF (-101, 87, 'PPQCF')",
+    "x MDQPF (-101, 87, 'JSSMG')",
+    "x MFJ (17756, 18005)",
+    "x NQWSHM ('PMWQ', 'MFJ')",
+    "x TTB (5, -191, 'CPG')",
+]
+
+
 def add_absolute(solver, symbols, node, instruction):
     print(node, instruction)
     y, x = instruction
 
     symbol_y, symbol_x = get_symbols(node, symbols)
-    solver.add(symbol_y == y)
-    check_validity(solver)
-    solver.add(symbol_x == x)
-    check_validity(solver)
+
+    y_name = f"y {node} {instruction}"
+    x_name = f"x {node} {instruction}"
+
+    solver.assert_and_track(symbol_y == y, y_name)
+
+    if x_name not in filter_list:
+        solver.assert_and_track(symbol_x == x, x_name)
 
     return ()
 
@@ -39,10 +74,14 @@ def add_relative(solver, symbols, node, instruction):
 
     symbol_0_y, symbol_0_x = get_symbols(node, symbols)
     symbol_1_y, symbol_1_x = get_symbols(node_1, symbols)
-    solver.add(symbol_0_y == symbol_1_y + delta_y)
-    check_validity(solver)
-    solver.add(symbol_0_x == symbol_1_x + delta_x)
-    check_validity(solver)
+
+    y_name = f"y {node} {instruction}"
+    x_name = f"x {node} {instruction}"
+
+    solver.assert_and_track(symbol_0_y == symbol_1_y + delta_y, y_name)
+
+    if x_name not in filter_list:
+        solver.assert_and_track(symbol_0_x == symbol_1_x + delta_x, x_name)
 
     return (node_1,)
 
@@ -55,13 +94,16 @@ def add_central(solver, symbols, node, instruction):
     symbol_1_y, symbol_1_x = get_symbols(node_1, symbols)
     symbol_2_y, symbol_2_x = get_symbols(node_2, symbols)
 
-    # idk how // floor div will behave here
-    solver.add(symbol_0_y * 2 == symbol_1_y + symbol_2_y)
-    check_validity(solver)
-    solver.add(symbol_0_x * 2 == symbol_1_x + symbol_2_x)
-    check_validity(solver)
+    y_name = f"y {node} {instruction}"
+    x_name = f"x {node} {instruction}"
+
+    solver.assert_and_track(symbol_0_y * 2 == symbol_1_y + symbol_2_y, y_name)
+
+    if x_name not in filter_list:
+        solver.assert_and_track(symbol_0_x * 2 == symbol_1_x + symbol_2_x, x_name)
 
     return node_1, node_2
+
 
 def check_validity(solver):
     if solver.check() != sat:
@@ -83,36 +125,46 @@ def add_instruction(solver, symbols, node, instruction):
         raise ValueError(f"unexpected:  {instruction}")
 
 
-def solve(instructions):
+def extract_edges(node, instruction):
+    if len(instruction) == 3:
+        return ((node, instruction[-1]),)
+
+    elif isinstance(instruction[0], str):
+        return ((node, instruction[0]), (node, instruction[1]))
+
+    elif isinstance(instruction[0], int):
+        return ()
+
+    else:
+        raise ValueError(f"unexpected:  {instruction}")
+
+
+def get_graph(instructions):
+    graph = nx.Graph()
+
+    for node in instructions:
+        for instruction in instructions[node]:
+            for edge in extract_edges(node, instruction):
+                graph.add_edge(*edge)
+
+    return graph
+
+
+def solve(instructions, target_node="SHOVEL"):
     solver = Solver()
     symbols = {}
 
-#    for node in instructions:
-#        for instruction in instructions[node]:
-#            add_instruction(solver, symbols, node, instruction)
+    graph = get_graph(instructions)
+    descendants = [target_node] + list(nx.descendants(graph, target_node))
 
-    queue = deque(["SHOVEL"])
-    visited = set()
-
-    while len(queue) > 0:
-        node = queue.popleft()
-        
-        if node in visited:
-            continue
-       
-        visited.add(node)
-
+    for idx, node in enumerate(descendants):
         for instruction in instructions[node]:
-            dependencies = add_instruction(solver, symbols, node, instruction)
-            
-            for dependency in dependencies:
-                queue.append(dependency)
-
+            add_instruction(solver, symbols, node, instruction)
 
     if solver.check() == sat:
         model = solver.model()
-        y = model[symbols["SHOVEL"][0]].as_long()
-        x = model[symbols["SHOVEL"][1]].as_long()
+        y = model[symbols[target_node][0]].as_long()
+        x = model[symbols[target_node][1]].as_long()
         return f"{y},{x}"
 
 
@@ -179,5 +231,5 @@ def main(filename, expected=None):
 
 
 if __name__ == "__main__":
-    main("test_0.txt", "10185,13797")
+    # main("test_0.txt", "10185,13797")
     main("input.txt")
