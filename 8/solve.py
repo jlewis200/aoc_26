@@ -7,17 +7,22 @@ import numpy as np
 import networkx as nx
 
 
-def solve(parsed):
-    breakpoint()
+def solve(seed, start, length):
+    idx = 0
+
+    while len(seed) < (start + length):
+        seed += seed[idx : 2 * idx + 1][::-1]
+        idx += 1
+
+    return seed[start - 1 : start + length - 1]
 
 
 def parse(lines):
-    parsed = []
+    seed = lines.pop(0).split()[-1]
+    start = int(lines.pop(0).split()[-1])
+    length = int(lines.pop(0).split()[-1])
 
-    for line in lines:
-        parsed.append(line)  # do something more useful here
-
-    return parsed
+    return seed, start, length
 
 
 def read_file(filename):
@@ -26,12 +31,12 @@ def read_file(filename):
 
 
 def main(filename, expected=None):
-    result = solve(parse(read_file(filename)))
+    result = solve(*parse(read_file(filename)))
     print(result)
     if expected is not None:
         assert result == expected
 
 
 if __name__ == "__main__":
-    main("test_0.txt", None)
+    main("test_0.txt", "dceacbed")
     main("input.txt")
