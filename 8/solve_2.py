@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+"""
+─ │ ┌ ┐ └ ┘ ├ ┤ ┴ ┬ ┼
+"""
 
 import re
 import math
@@ -8,15 +11,8 @@ import networkx as nx
 
 
 def solve(seed, start, length):
-
-    for idx in range(12):
-        print(idx, get_row_col(idx))
+    print(get_row_col(100000000000060))
     breakpoint()
-
-    # print(get_repeating_chunk("aaa"))
-    # print(get_repeating_chunk("ababab"))
-    # print(get_repeating_chunk("abcabcabc"))
-    seed = "01234"
 
     idx = 0
     # start += 100000000000000
@@ -28,7 +24,7 @@ def solve(seed, start, length):
         seed += partial
         idx += 1
 
-    print(get_repeating_chunk(seed))
+    breakpoint()
 
 
 def get_left_edges(number):
@@ -39,9 +35,6 @@ def get_left_edges(number):
     delta = 2
 
     while True:
-        # edges[idx] = value
-        # edges[idx + 1] = value - 1
-
         edges[value] = idx
         edges[value - 1] = idx + 1
 
@@ -55,12 +48,50 @@ def get_left_edges(number):
     return edges
 
 
-def get_row_col(number):
+def get_row_col(index):
     """
-    Find which row in the triangle conatains number.
+    Find which row in the triangle conatains index.
     0-indexed row number
     row delta to "go up"
     min/max of row
+
+    row:  row of the triangle
+    col:  column of the triangle
+    sequence indices (index):  the index of the sequence to be located by row/col
+
+          column ─────┬───────────┐
+                      6 5 4 3 2 1 0
+
+        sequence ───┬─────────────0  0─┬──── row
+        indices     │         1 2    1 │
+                    │     3 4 5      2 │
+                    └─6 7 8 9        3─┘
+
+
+    The goal here is to find the column containing index and follow it up until
+    a "left edge" is discovered.  A left edge is an number where nothing in the
+    triangle appears above.  This includes:  1, 2; 3, 4; 6, 7;  (probably
+    should rename left-edge to top-edge).
+
+    The purpose of finding the column relates to the triangle itself.  It seems
+    that when arranged in this triangle, the value on the vertical is consistent
+    across columns.  Ex with seed "01234":
+
+          column ─┬───────────────┐
+                  8 7 6 5 4 3 2 1 0
+
+    sequence ───┬─────────────────0  0─┬──── row
+       items    │             2 1    1 │
+                │         4 3 2      2 │
+                │     2 0 4 3        3 │
+                └─4 1 2 0 4          4─┘
+
+    When arranged in this way, each column contains only a single character.
+    Note:  the sequence is read from the triangle left-to-right/top-to-bottom.
+
+    So, if the column of a specified index can be determined, only the sequence
+    up to that column needs to be generated.  Everything in said column is
+    known to be identical.
     """
     row_min = 0
     row_max = 0
@@ -70,7 +101,7 @@ def get_row_col(number):
     col_value = 0
     col_delta = 2
 
-    while row_max < number:
+    while row_max < index:
         row_min += idx
         row_max += idx + 1
 
@@ -78,15 +109,13 @@ def get_row_col(number):
 
     row = idx - 1
 
-    left_edges = get_left_edges(number)
+    left_edges = get_left_edges(index)
 
-    while number not in left_edges and number > 0:
-        print(number)
-        number -= idx + 1
+    while index not in left_edges and index > 0:
+        index -= idx + 1
         idx -= 1
 
-    print(number)
-    column = left_edges[number]
+    column = left_edges[index]
 
     return row, column
 
@@ -96,27 +125,6 @@ from math import comb
 
 def triangular(n):
     return comb(n + 1, 2)
-
-
-def get_repeating_chunk(seed, chunk_size=1):
-    repeating_chunk = None
-
-    while repeating_chunk is None:
-        target_chunk = seed[-chunk_size:]
-        idx_1 = seed.rindex(target_chunk)
-
-        try:
-            idx_0 = seed.rindex(target_chunk, 0, idx_1)
-        except ValueError:
-            breakpoint()
-
-        if (idx_0 + chunk_size) == idx_1:
-            repeating_chunk = target_chunk
-
-        else:
-            chunk_size += 1
-
-    return target_chunk
 
 
 def parse(lines):
