@@ -6,6 +6,7 @@
 import re
 import math
 import itertools
+from bisect import bisect
 import numpy as np
 import networkx as nx
 
@@ -30,10 +31,6 @@ def solve(seed, start, length):
         print(idx, get_row_col(idx, edges))
 
     breakpoint()
-
-
-def triangular_numbers(x):
-    return (x * (x + 1)) // 2
 
 
 class IndexTriangulator:
@@ -82,28 +79,27 @@ class IndexTriangulator:
     known to be identical.
     """
 
+    def __init__(self):
+        self.row_starts = []
+        self.row_max = -1
+
     def get_coords(self, index):
         row, row_min = self._get_row(index)
         col = self._get_col(index, row, row_min)
 
         return row, col
 
+    @staticmethod
+    def triangular_numbers(x):
+        return (x * (x + 1)) // 2
+
     def _get_row(self, index):
-        row_min = 0
-        row_max = 0
-        idx = 1
+        while index >= self.row_max:
+            self.row_max += 1
+            self.row_starts.append(self.triangular_numbers(self.row_max))
 
-        col = 0
-        col_value = 0
-        col_delta = 2
-
-        while row_max < index:
-            row_min += idx
-            row_max += idx + 1
-
-            idx += 1
-
-        row = idx - 1
+        row = bisect(self.row_starts, index) - 1
+        row_min = self.row_starts[row]
 
         return row, row_min
 
