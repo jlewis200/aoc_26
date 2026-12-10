@@ -94,6 +94,10 @@ class IndexTriangulator:
         return (x * (x + 1)) // 2
 
     def _get_row(self, index):
+        """
+        Find insertion point of index.  Dynamically generate row starts if
+        required.
+        """
         while index >= self.row_max:
             self.row_max += 1
             self.row_starts.append(self.triangular_numbers(self.row_max))
@@ -104,8 +108,11 @@ class IndexTriangulator:
         return row, row_min
 
     def _get_col(self, index, row, row_0):
+        """
+        Determine column by mapping row max column to row min value and
+        applying index relative offset.
+        """
         col_1 = 2 * row
-
         return col_1 - (index - row_0)
 
 
