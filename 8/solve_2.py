@@ -11,12 +11,9 @@ import networkx as nx
 
 
 def solve(seed, start, length):
-    print(get_row_col(100000000000060))
-    breakpoint()
-
     idx = 0
+    edges = Edges()
     # start += 100000000000000
-    start += 100000000
 
     while len(seed) < (start + length):
         partial = seed[idx : 2 * idx + 1][::-1]
@@ -24,31 +21,46 @@ def solve(seed, start, length):
         seed += partial
         idx += 1
 
+    for idx in range(start, start + length):
+        print(idx, get_row_col(idx, edges))
+
     breakpoint()
 
 
-def get_left_edges(number):
-    edges = {0: 0}
+class Edges:
 
-    idx = 1
-    value = 2
-    delta = 2
+    def __init__(self):
+        self.edges = {0: 0, 1: 2, 2: 1}
+        self.idx = 1
+        self.value = 2
+        self.delta = 2
 
-    while True:
-        edges[value] = idx
-        edges[value - 1] = idx + 1
+    def __getitem__(self, index):
+        """
+        Get the index of the edge at the head of this column.
+        """
+        index, row = index
 
-        if value > number:
-            break
+        if self.value < index:
+            self._generate_edges(index)
 
-        idx += 2
-        value += delta
-        delta += 1
+        while index not in self.edges and index > 0:
+            index -= row + 2
+            row -= 1
 
-    return edges
+        return self.edges[index]
+
+    def _generate_edges(self, index):
+        while self.value < index:
+            self.edges[self.value] = self.idx
+            self.edges[self.value - 1] = self.idx + 1
+
+            self.idx += 2
+            self.value += self.delta
+            self.delta += 1
 
 
-def get_row_col(index):
+def get_row_col(index, edges):
     """
     Find which row in the triangle conatains index.
     0-indexed row number
@@ -109,13 +121,7 @@ def get_row_col(index):
 
     row = idx - 1
 
-    left_edges = get_left_edges(index)
-
-    while index not in left_edges and index > 0:
-        index -= idx + 1
-        idx -= 1
-
-    column = left_edges[index]
+    column = edges[(index, row)]
 
     return row, column
 
@@ -132,7 +138,7 @@ def parse(lines):
     start = int(lines.pop(0).split()[-1])
     length = int(lines.pop(0).split()[-1])
 
-    return seed, start, length
+    return seed, start - 1, length
 
 
 def read_file(filename):
