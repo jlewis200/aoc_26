@@ -12,8 +12,13 @@ import networkx as nx
 
 def solve(seed, start, length):
     idx = 0
-    edges = Edges()
+    # edges = Edges()
     # start += 100000000000000
+    it = IndexTriangulator()
+
+    for idx in range(15):
+        print(idx, it.get_coords(idx))
+    breakpoint()
 
     while len(seed) < (start + length):
         partial = seed[idx : 2 * idx + 1][::-1]
@@ -27,40 +32,11 @@ def solve(seed, start, length):
     breakpoint()
 
 
-class Edges:
-
-    def __init__(self):
-        self.edges = {0: 0, 1: 2, 2: 1}
-        self.idx = 1
-        self.value = 2
-        self.delta = 2
-
-    def __getitem__(self, index):
-        """
-        Get the index of the edge at the head of this column.
-        """
-        index, row = index
-
-        if self.value < index:
-            self._generate_edges(index)
-
-        while index not in self.edges and index > 0:
-            index -= row + 2
-            row -= 1
-
-        return self.edges[index]
-
-    def _generate_edges(self, index):
-        while self.value < index:
-            self.edges[self.value] = self.idx
-            self.edges[self.value - 1] = self.idx + 1
-
-            self.idx += 2
-            self.value += self.delta
-            self.delta += 1
+def triangular_numbers(x):
+    return (x * (x + 1)) // 2
 
 
-def get_row_col(index, edges):
+class IndexTriangulator:
     """
     Find which row in the triangle conatains index.
     0-indexed row number
@@ -105,32 +81,69 @@ def get_row_col(index, edges):
     up to that column needs to be generated.  Everything in said column is
     known to be identical.
     """
-    row_min = 0
-    row_max = 0
-    idx = 1
 
-    col = 0
-    col_value = 0
-    col_delta = 2
+    def get_coords(self, index):
+        row, row_min = self._get_row(index)
+        col = self._get_col(index, row, row_min)
 
-    while row_max < index:
-        row_min += idx
-        row_max += idx + 1
+        return row, col
 
-        idx += 1
+    def _get_row(self, index):
+        row_min = 0
+        row_max = 0
+        idx = 1
 
-    row = idx - 1
+        col = 0
+        col_value = 0
+        col_delta = 2
 
-    column = edges[(index, row)]
+        while row_max < index:
+            row_min += idx
+            row_max += idx + 1
 
-    return row, column
+            idx += 1
+
+        row = idx - 1
+
+        return row, row_min
+
+    def _get_col(self, index, row, row_0):
+        col_1 = 2 * row
+
+        return col_1 - (index - row_0)
 
 
-from math import comb
+class Edges:
 
+    def __init__(self):
+        self.edges = {0: 0, 1: 2, 2: 1}
+        self.idx = 1
+        self.value = 2
+        self.delta = 2
 
-def triangular(n):
-    return comb(n + 1, 2)
+    def __getitem__(self, index):
+        """
+        Get the index of the edge at the head of this column.
+        """
+        index, row = index
+
+        if self.value < index:
+            self._generate_edges(index)
+
+        while index not in self.edges and index > 0:
+            index -= row + 2
+            row -= 1
+
+        return self.edges[index]
+
+    def _generate_edges(self, index):
+        while self.value < index:
+            self.edges[self.value] = self.idx
+            self.edges[self.value - 1] = self.idx + 1
+
+            self.idx += 2
+            self.value += self.delta
+            self.delta += 1
 
 
 def parse(lines):
