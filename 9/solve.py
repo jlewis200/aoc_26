@@ -40,6 +40,26 @@ def orthogonals(self, bounds):
                 yield next_pos, delta
 
 
+def resolve_possibilities(coord, grid, possibilities):
+    if possibilities == {DOWN, RIGHT}:
+        grid[coord] = "F"
+
+    elif possibilities == {DOWN, LEFT}:
+        grid[coord] = "7"
+
+    elif possibilities == {UP, RIGHT}:
+        grid[coord] = "L"
+
+    elif possibilities == {UP, LEFT}:
+        grid[coord] = "J"
+
+    elif possibilities == {RIGHT, LEFT}:
+        grid[coord] = "-"
+
+    elif possibilities == {UP, DOWN}:
+        grid[coord] = "|"
+
+
 def solve(grid):
     modified = True
 
@@ -57,26 +77,7 @@ def solve(grid):
                 possibilities |= get_possibilities(orthogonal, delta, grid)
 
             if len(possibilities) == 2:
-                print(coord, possibilities)
-
-                if possibilities == {DOWN, RIGHT}:
-                    grid[coord] = "F"
-
-                elif possibilities == {DOWN, LEFT}:
-                    grid[coord] = "7"
-
-                elif possibilities == {UP, RIGHT}:
-                    grid[coord] = "L"
-
-                elif possibilities == {UP, LEFT}:
-                    grid[coord] = "J"
-
-                elif possibilities == {RIGHT, LEFT}:
-                    grid[coord] = "-"
-
-                elif possibilities == {UP, DOWN}:
-                    grid[coord] = "|"
-
+                resolve_possibilities(coord, grid, possibilities)
                 modified = True
 
             else:
