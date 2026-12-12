@@ -1,23 +1,95 @@
 #!/usr/bin/env python3
 
 import re
-import math
-import itertools
-import numpy as np
-import networkx as nx
 
 
-def solve(parsed):
-    breakpoint()
+def solve(instructions, acc=2026):
+    for instruction in instructions:
+        acc = instruction(acc)
+
+    return acc
+
+
+def get_add_closure(immediate):
+    def add_closure(acc):
+        return acc + immediate
+
+    return add_closure
+
+
+def get_sub_closure(immediate):
+    def sub_closure(acc):
+        return immediate - acc
+
+    return sub_closure
+
+
+def get_conditional_closure(relation, immediate, instruction):
+    def conditional_closure(acc):
+        if relation == "<":
+            condition = acc < immediate
+        elif relation == ">":
+            condition = acc > immediate
+        else:
+            condition = True  # for non-conditional instructions
+
+        if condition:
+            return instruction(acc)
+
+        return acc
+
+    return conditional_closure
+
+
+def get_operation(line):
+    add_operation = parse_add_operation(line)
+    sub_operation = parse_sub_operation(line)
+    return add_operation or sub_operation
+
+
+def parse_add_operation(line):
+    match = re.search(r"acc = acc \+ (?P<immediate>[-]{0,1}\d+).*", line)
+
+    if match is not None:
+        return get_add_closure(int(match.group("immediate")))
+
+
+def parse_sub_operation(line):
+    match = re.search(r"acc = (?P<immediate>[-]{0,1}\d+) - acc.*", line)
+
+    if match is not None:
+        return get_sub_closure(int(match.group("immediate")))
+
+
+def get_condition(line, operation):
+    match = re.search(r".+ if acc (?P<relation>[><]) (?P<immediate>[-]{0,1}\d+)", line)
+
+    if match is not None:
+        return get_conditional_closure(
+            match.group("relation"),
+            int(match.group("immediate")),
+            operation,
+        )
+
+    return get_conditional_closure(
+        None,
+        None,
+        operation,
+    )
 
 
 def parse(lines):
-    parsed = []
+    instructions = []
 
-    for line in lines:
-        parsed.append(line)  # do something more useful here
+    for line in map(str.strip, lines):
+        operation = get_operation(line)
 
-    return parsed
+        if operation is None:
+            breakpoint()
+        condition = get_condition(line, operation)
+        instructions.append(condition)
+
+    return instructions
 
 
 def read_file(filename):
@@ -33,5 +105,5 @@ def main(filename, expected=None):
 
 
 if __name__ == "__main__":
-    main("test_0.txt", None)
+    main("test_0.txt", 3545)
     main("input.txt")
