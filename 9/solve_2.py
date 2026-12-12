@@ -131,6 +131,22 @@ def resolve_explicit(coord, grid):
     return modified
 
 
+def get_possibilities(orthogonal, delta, grid):
+    if delta == UP and grid[orthogonal] in ("F", "7", "|", "."):
+        return {UP}
+
+    elif delta == RIGHT and grid[orthogonal] in ("J", "7", "-", "."):
+        return {RIGHT}
+
+    elif delta == DOWN and grid[orthogonal] in ("J", "L", "|", "."):
+        return {DOWN}
+
+    elif delta == LEFT and grid[orthogonal] in ("F", "L", "-", "."):
+        return {LEFT}
+
+    return set()
+
+
 def solve(grid):
     modified = True
 
@@ -164,22 +180,6 @@ def solve(grid):
         print_time += position_factor * PRINT_TIMES[grid[coord]]
 
     return print_time
-
-
-def get_possibilities(orthogonal, delta, grid):
-    if delta == UP and grid[orthogonal] in ("F", "7", "|", "."):
-        return {UP}
-
-    elif delta == RIGHT and grid[orthogonal] in ("J", "7", "-", "."):
-        return {RIGHT}
-
-    elif delta == DOWN and grid[orthogonal] in ("J", "L", "|", "."):
-        return {DOWN}
-
-    elif delta == LEFT and grid[orthogonal] in ("F", "L", "-", "."):
-        return {LEFT}
-
-    return set()
 
 
 def read_file(filename):
