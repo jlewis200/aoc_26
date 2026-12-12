@@ -44,37 +44,37 @@ def solve(grid):
     modified = True
 
     while modified:
-        possibilities = defaultdict(lambda: set())
         modified = False
 
         for y, x in itertools.product(range(grid.shape[0]), range(grid.shape[1])):
             coord = VectorTuple(y, x)
+            possibilities = set()
 
             if grid[coord] != ".":
                 continue
 
             for orthogonal, delta in orthogonals(coord, grid):
-                possibilities[coord] |= get_possibilities(orthogonal, delta, grid)
+                possibilities |= get_possibilities(orthogonal, delta, grid)
 
-            if len(possibilities[coord]) == 2:
-                print(coord, possibilities[coord])
+            if len(possibilities) == 2:
+                print(coord, possibilities)
 
-                if possibilities[coord] == {DOWN, RIGHT}:
+                if possibilities == {DOWN, RIGHT}:
                     grid[coord] = "F"
 
-                elif possibilities[coord] == {DOWN, LEFT}:
+                elif possibilities == {DOWN, LEFT}:
                     grid[coord] = "7"
 
-                elif possibilities[coord] == {UP, RIGHT}:
+                elif possibilities == {UP, RIGHT}:
                     grid[coord] = "L"
 
-                elif possibilities[coord] == {UP, LEFT}:
+                elif possibilities == {UP, LEFT}:
                     grid[coord] = "J"
 
-                elif possibilities[coord] == {RIGHT, LEFT}:
+                elif possibilities == {RIGHT, LEFT}:
                     grid[coord] = "-"
 
-                elif possibilities[coord] == {UP, DOWN}:
+                elif possibilities == {UP, DOWN}:
                     grid[coord] = "|"
 
                 modified = True
