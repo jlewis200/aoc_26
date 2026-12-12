@@ -42,17 +42,7 @@ def solve(grid):
                 continue
 
             for orthogonal, delta in orthogonals(coord, grid):
-                if delta == UP and grid[orthogonal] in ("F", "7", "|", "."):
-                    possibilities[coord].add(UP)
-
-                elif delta == RIGHT and grid[orthogonal] in ("J", "7", "-", "."):
-                    possibilities[coord].add(RIGHT)
-
-                elif delta == DOWN and grid[orthogonal] in ("J", "L", "|", "."):
-                    possibilities[coord].add(DOWN)
-
-                elif delta == LEFT and grid[orthogonal] in ("F", "L", "-", "."):
-                    possibilities[coord].add(LEFT)
+                possibilities[coord] |= get_possibilities(orthogonal, delta, grid)
 
             if len(possibilities[coord]) == 2:
                 print(coord, possibilities[coord])
@@ -83,6 +73,23 @@ def solve(grid):
 
     print(grid_str(grid))
     breakpoint()
+
+
+def get_possibilities(orthogonal, delta, grid):
+    if delta == UP and grid[orthogonal] in ("F", "7", "|", "."):
+        return {UP}
+
+    elif delta == RIGHT and grid[orthogonal] in ("J", "7", "-", "."):
+        return {RIGHT}
+
+    elif delta == DOWN and grid[orthogonal] in ("J", "L", "|", "."):
+        return {DOWN}
+
+    elif delta == LEFT and grid[orthogonal] in ("F", "L", "-", "."):
+        return {LEFT}
+
+    return set()
+
 
 def read_file(filename):
     with open(filename, encoding="utf-8") as f_in:
