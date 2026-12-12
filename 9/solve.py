@@ -16,6 +16,18 @@ RIGHT = (0, 1)
 DOWN = (1, 0)
 LEFT = (0, -1)
 
+PRINT_TIMES = defaultdict(
+    lambda: 0,
+    {
+        "|": 2,
+        "-": 3,
+        "F": 5,
+        "7": 7,
+        "L": 11,
+        "J": 13,
+    },
+)
+
 
 def orthogonals(self, bounds):
     ranges = self._get_ranges(bounds)
@@ -74,6 +86,8 @@ def solve(grid):
             else:
                 left = coord + LEFT
                 right = coord + RIGHT
+                up = coord + UP
+                down = coord + DOWN
 
                 if (
                     left.within_range(*left._get_ranges(grid))
@@ -84,7 +98,26 @@ def solve(grid):
                     grid[coord] = "-"
                     modified = True
 
+                if (
+                    up.within_range(*up._get_ranges(grid))
+                    and grid[up] in {"|", "7", "F"}
+                    and down.within_range(*down._get_ranges(grid))
+                    and grid[down] in {"|", "L", "J"}
+                ):
+                    grid[coord] = "|"
+                    modified = True
+
     print(grid_str(grid))
+
+    print_time = 0
+
+    for y, x in itertools.product(range(grid.shape[0]), range(grid.shape[1])):
+        coord = VectorTuple(y, x)
+        position_factor = (y + 1) + (x * 1000)
+        print_time += position_factor * PRINT_TIMES[grid[coord]]
+
+    return print_time
+
     breakpoint()
 
 
