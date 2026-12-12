@@ -68,9 +68,20 @@ def solve(instructions, acc=2026):
         else:
             raise ValueError
 
-    solver.add(acc[0] == 2026)
-    solver.check()
-    return solver.model()[acc[-1]].as_long()
+    solver.add(acc[-1] == 2026)
+    return len(extract_ids(solver, acc))
+
+
+def extract_ids(solver, acc):
+    location_ids = []
+
+    while solver.check() == sat:
+        location_id = solver.model()[acc[0]].as_long()
+        print(location_id)
+        location_ids.append(location_id)
+        solver.add(acc[0] != location_id)
+
+    return sorted(location_ids)
 
 
 def get_operation(line):
@@ -127,5 +138,5 @@ def main(filename, expected=None):
 
 
 if __name__ == "__main__":
-    main("test_0.txt", 3545)
+    main("test_0.txt", 40)
     main("input.txt")
