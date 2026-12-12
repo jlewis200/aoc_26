@@ -79,7 +79,7 @@ def solve(grid):
 
                 modified = True
 
-            elif len(possibilities[coord]) < 2:
+            if len(possibilities[coord]) < 2:
                 print(coord, possibilities[coord])
                 breakpoint()
 
@@ -89,6 +89,17 @@ def solve(grid):
                 up = coord + UP
                 down = coord + DOWN
 
+                # left/up
+                if (
+                    left.within_range(*left._get_ranges(grid))
+                    and grid[left] in {"-", "F", "L"}
+                    and up.within_range(*up._get_ranges(grid))
+                    and grid[up] in {"|", "7", "F"}
+                ):
+                    grid[coord] = "J"
+                    modified = True
+
+                # left/right
                 if (
                     left.within_range(*left._get_ranges(grid))
                     and grid[left] in {"-", "F", "L"}
@@ -98,6 +109,27 @@ def solve(grid):
                     grid[coord] = "-"
                     modified = True
 
+                # left/down
+                if (
+                    left.within_range(*left._get_ranges(grid))
+                    and grid[left] in {"-", "F", "L"}
+                    and down.within_range(*down._get_ranges(grid))
+                    and grid[down] in {"|", "L", "J"}
+                ):
+                    grid[coord] = "7"
+                    modified = True
+
+                # up/right
+                if (
+                    up.within_range(*up._get_ranges(grid))
+                    and grid[up] in {"|", "7", "F"}
+                    and right.within_range(*right._get_ranges(grid))
+                    and grid[right] in {"-", "7", "J"}
+                ):
+                    grid[coord] = "L"
+                    modified = True
+
+                # up/down
                 if (
                     up.within_range(*up._get_ranges(grid))
                     and grid[up] in {"|", "7", "F"}
@@ -105,6 +137,16 @@ def solve(grid):
                     and grid[down] in {"|", "L", "J"}
                 ):
                     grid[coord] = "|"
+                    modified = True
+
+                # down/right
+                if (
+                    down.within_range(*down._get_ranges(grid))
+                    and grid[down] in {"|", "L", "J"}
+                    and right.within_range(*right._get_ranges(grid))
+                    and grid[right] in {"-", "7", "J"}
+                ):
+                    grid[coord] = "F"
                     modified = True
 
     print(grid_str(grid))
