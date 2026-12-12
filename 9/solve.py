@@ -71,6 +71,19 @@ def solve(grid):
                 print(coord, possibilities[coord])
                 breakpoint()
 
+            else:
+                left = coord + LEFT
+                right = coord + RIGHT
+
+                if (
+                    left.within_range(*left._get_ranges(grid))
+                    and grid[left] in {"-", "F", "L"}
+                    and right.within_range(*right._get_ranges(grid))
+                    and grid[right] in {"-", "7", "J"}
+                ):
+                    grid[coord] = "-"
+                    modified = True
+
     print(grid_str(grid))
     breakpoint()
 
