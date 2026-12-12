@@ -6,14 +6,23 @@ from z3 import *
 
 def solve(instructions, acc=2026):
     solver = Solver()
-    acc = Int("acc")
+    idx = 0
+    acc = []
+    acc.append(Int(f"acc_{idx}"))
 
     for condition, (operation, immediate) in instructions:
+        idx += 1
+        acc.append(Int(f"acc_{idx}"))
+
         if condition is None:
             if operation == "add":
-                solver.add(acc == acc + immediate)
+                solver.add(acc[-1] == acc[-2] + immediate)
+                # acc[-1] = acc[-2] + immediate
+                # solver.add(acc == acc + immediate)
             elif operation == "sub":
-                solver.add(acc == immediate - acc)
+                solver.add(acc[-1] == immediate - acc[-2])
+                # acc[-1] = immediate - acc[-2]
+                # solver.add(acc == immediate - acc)
             else:
                 raise ValueError
             continue
@@ -22,26 +31,46 @@ def solve(instructions, acc=2026):
 
         if relation == ">":
             if operation == "add":
-                solver.add(acc == If(acc > relation_immediate, acc + immediate, acc))
+                solver.add(
+                    acc[-1]
+                    == If(acc[-2] > relation_immediate, acc[-2] + immediate, acc[-2])
+                )
+                # acc[-1] = If(acc[-2] > relation_immediate, acc[-2] + immediate, acc[-2])
+                # solver.add(acc == If(acc > relation_immediate, acc + immediate, acc))
             elif operation == "sub":
-                solver.add(acc == If(acc > relation_immediate, immediate - acc, acc))
+                solver.add(
+                    acc[-1]
+                    == If(acc[-2] > relation_immediate, immediate - acc[-2], acc[-2])
+                )
+                # acc[-1] = If(acc[-2] > relation_immediate, immediate - acc[-2], acc[-2])
+                # solver.add(acc == If(acc > relation_immediate, immediate - acc, acc))
             else:
                 raise ValueError
 
         elif relation == "<":
             if operation == "add":
-                solver.add(acc == If(acc < relation_immediate, acc + immediate, acc))
+                solver.add(
+                    acc[-1]
+                    == If(acc[-2] < relation_immediate, acc[-2] + immediate, acc[-2])
+                )
+                # acc[-1] = If(acc[-2] < relation_immediate, acc[-2] + immediate, acc[-2])
+                # solver.add(acc == If(acc < relation_immediate, acc + immediate, acc))
             elif operation == "sub":
-                solver.add(acc == If(acc < relation_immediate, immediate - acc, acc))
+                solver.add(
+                    acc[-1]
+                    == If(acc[-2] < relation_immediate, immediate - acc[-2], acc[-2])
+                )
+                # acc[-1] = If(acc[-2] < relation_immediate, immediate - acc[-2], acc[-2])
+                # solver.add(acc == If(acc < relation_immediate, immediate - acc, acc))
             else:
                 raise ValueError
 
         else:
             raise ValueError
 
-    breakpoint()
-    solver.add(acc == 2026)
-    return acc
+    solver.add(acc[0] == 2026)
+    solver.check()
+    return solver.model()[acc[-1]].as_long()
 
 
 def get_operation(line):
