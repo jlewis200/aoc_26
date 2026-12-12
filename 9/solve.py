@@ -42,22 +42,16 @@ def orthogonals(self, bounds):
 
 def solve(grid):
     modified = True
-    iteration = 0
 
     while modified:
         possibilities = defaultdict(lambda: set())
         modified = False
-        iteration += 1
-        print(f"{iteration = }")
 
         for y, x in itertools.product(range(grid.shape[0]), range(grid.shape[1])):
             coord = VectorTuple(y, x)
 
             if grid[coord] != ".":
                 continue
-
-            if iteration == 3 and coord == (2, 5):
-                breakpoint()
 
             for orthogonal, delta in orthogonals(coord, grid):
                 possibilities[coord] |= get_possibilities(orthogonal, delta, grid)
@@ -84,10 +78,6 @@ def solve(grid):
                     grid[coord] = "|"
 
                 modified = True
-
-            if len(possibilities[coord]) < 2:
-                print(coord, possibilities[coord])
-                breakpoint()
 
             else:
                 left = coord + LEFT
@@ -156,7 +146,6 @@ def solve(grid):
                     modified = True
 
     print(grid_str(grid))
-    breakpoint()
 
     print_time = 0
 
