@@ -5,43 +5,43 @@ from z3 import *
 
 
 def solve(instructions, acc=2026):
-    # solver = Solver()
-    # acc = Int("acc")
+    solver = Solver()
+    acc = Int("acc")
 
-    for instruction in instructions:
-        acc = instruction(acc)
+    for condition, (operation, immediate) in instructions:
+        if condition is None:
+            if operation == "add":
+                solver.add(acc == acc + immediate)
+            elif operation == "sub":
+                solver.add(acc == immediate - acc)
+            else:
+                raise ValueError
+            continue
 
-    # solver.add(acc == 2026)
-    # breakpoint()
-    return acc
+        relation, relation_immediate = condition
 
+        if relation == ">":
+            if operation == "add":
+                solver.add(acc == If(acc > relation_immediate, acc + immediate, acc))
+            elif operation == "sub":
+                solver.add(acc == If(acc > relation_immediate, immediate - acc, acc))
+            else:
+                raise ValueError
 
-def get_add_closure(immediate):
-    def add_closure(acc):
-        return acc + immediate
+        elif relation == "<":
+            if operation == "add":
+                solver.add(acc == If(acc < relation_immediate, acc + immediate, acc))
+            elif operation == "sub":
+                solver.add(acc == If(acc < relation_immediate, immediate - acc, acc))
+            else:
+                raise ValueError
 
-    return add_closure
-
-
-def get_sub_closure(immediate):
-    def sub_closure(acc):
-        return immediate - acc
-
-    return sub_closure
-
-
-def get_conditional_closure(relation, immediate, instruction):
-    def conditional_closure(acc):
-        if relation == "<":
-            condition = acc < immediate
-        elif relation == ">":
-            condition = acc > immediate
         else:
-            condition = True  # for non-conditional instructions
+            raise ValueError
 
-        return (condition * instruction(acc)) + ((not condition) * acc)
-
-    return conditional_closure
+    breakpoint()
+    solver.add(acc == 2026)
+    return acc
 
 
 def get_operation(line):
@@ -54,31 +54,24 @@ def parse_add_operation(line):
     match = re.search(r"acc = acc \+ (?P<immediate>[-]{0,1}\d+).*", line)
 
     if match is not None:
-        return get_add_closure(int(match.group("immediate")))
+        return ("add", int(match.group("immediate")))
 
 
 def parse_sub_operation(line):
     match = re.search(r"acc = (?P<immediate>[-]{0,1}\d+) - acc.*", line)
 
     if match is not None:
-        return get_sub_closure(int(match.group("immediate")))
+        return ("sub", int(match.group("immediate")))
 
 
-def get_condition(line, operation):
+def get_condition(line):
     match = re.search(r".+ if acc (?P<relation>[><]) (?P<immediate>[-]{0,1}\d+)", line)
 
     if match is not None:
-        return get_conditional_closure(
+        return (
             match.group("relation"),
             int(match.group("immediate")),
-            operation,
         )
-
-    return get_conditional_closure(
-        None,
-        None,
-        operation,
-    )
 
 
 def parse(lines):
@@ -86,11 +79,8 @@ def parse(lines):
 
     for line in map(str.strip, lines):
         operation = get_operation(line)
-
-        if operation is None:
-            breakpoint()
-        condition = get_condition(line, operation)
-        instructions.append(condition)
+        condition = get_condition(line)
+        instructions.append((condition, operation))
 
     return instructions
 
