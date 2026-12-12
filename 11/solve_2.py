@@ -17,14 +17,13 @@ def solve(instructions, acc=2026):
         if condition is None:
             if operation == "add":
                 solver.add(acc[-1] == acc[-2] + immediate)
-                # acc[-1] = acc[-2] + immediate
-                # solver.add(acc == acc + immediate)
+
             elif operation == "sub":
                 solver.add(acc[-1] == immediate - acc[-2])
-                # acc[-1] = immediate - acc[-2]
-                # solver.add(acc == immediate - acc)
+
             else:
                 raise ValueError
+
             continue
 
         relation, relation_immediate = condition
@@ -35,15 +34,13 @@ def solve(instructions, acc=2026):
                     acc[-1]
                     == If(acc[-2] > relation_immediate, acc[-2] + immediate, acc[-2])
                 )
-                # acc[-1] = If(acc[-2] > relation_immediate, acc[-2] + immediate, acc[-2])
-                # solver.add(acc == If(acc > relation_immediate, acc + immediate, acc))
+
             elif operation == "sub":
                 solver.add(
                     acc[-1]
                     == If(acc[-2] > relation_immediate, immediate - acc[-2], acc[-2])
                 )
-                # acc[-1] = If(acc[-2] > relation_immediate, immediate - acc[-2], acc[-2])
-                # solver.add(acc == If(acc > relation_immediate, immediate - acc, acc))
+
             else:
                 raise ValueError
 
@@ -53,15 +50,13 @@ def solve(instructions, acc=2026):
                     acc[-1]
                     == If(acc[-2] < relation_immediate, acc[-2] + immediate, acc[-2])
                 )
-                # acc[-1] = If(acc[-2] < relation_immediate, acc[-2] + immediate, acc[-2])
-                # solver.add(acc == If(acc < relation_immediate, acc + immediate, acc))
+
             elif operation == "sub":
                 solver.add(
                     acc[-1]
                     == If(acc[-2] < relation_immediate, immediate - acc[-2], acc[-2])
                 )
-                # acc[-1] = If(acc[-2] < relation_immediate, immediate - acc[-2], acc[-2])
-                # solver.add(acc == If(acc < relation_immediate, immediate - acc, acc))
+
             else:
                 raise ValueError
 
