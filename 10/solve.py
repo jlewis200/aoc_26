@@ -25,18 +25,13 @@ def count_moves(grid):
     graph = get_graph(grid)
 
     for robot in map(VectorTuple, np.argwhere(grid == "@")):
-        tmp_moves = []
-
         for shelter in map(VectorTuple, np.argwhere(grid == "S")):
+
             try:
-                tmp_moves.append(nx.shortest_path_length(graph, robot, shelter))
+                moves += nx.shortest_path_length(graph, robot, shelter)
+
             except nx.exception.NetworkXNoPath:
                 pass
-
-        if len(tmp_moves) != 1:
-            breakpoint()
-
-        moves += tmp_moves.pop(0)
 
     return moves
 
