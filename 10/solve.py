@@ -6,12 +6,55 @@ import itertools
 import numpy as np
 import networkx as nx
 
+from aoc_data_structures import VectorTuple
 from aoc_data_structures.grid_helpers import parse as parse_grid
 from aoc_data_structures.grid_helpers import grid_str
 
 
 def solve(grids):
-    breakpoint()
+    moves = 1
+
+    for grid in grids:
+        moves *= count_moves(grid)
+
+    return moves
+
+
+def count_moves(grid):
+    moves = 0
+    graph = get_graph(grid)
+
+    for robot in map(VectorTuple, np.argwhere(grid == "@")):
+        tmp_moves = []
+
+        for shelter in map(VectorTuple, np.argwhere(grid == "S")):
+            try:
+                tmp_moves.append(nx.shortest_path_length(graph, robot, shelter))
+            except nx.exception.NetworkXNoPath:
+                pass
+
+        if len(tmp_moves) != 1:
+            breakpoint()
+
+        moves += tmp_moves.pop(0)
+
+    return moves
+
+
+def get_graph(grid):
+    edges = []
+
+    for y, x in itertools.product(range(grid.shape[0]), range(grid.shape[1])):
+        coord = VectorTuple(y, x)
+
+        if grid[coord] not in "@.S":
+            continue
+
+        for orthogonal in coord.orthogonals(grid):
+            if grid[orthogonal] in "@.S":
+                edges.append((coord, orthogonal))
+
+    return nx.Graph(edges)
 
 
 def parse(lines):
